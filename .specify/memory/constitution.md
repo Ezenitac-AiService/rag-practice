@@ -48,9 +48,12 @@ Verification MUST follow Test-Driven Development (TDD) scaled to instructional c
 - **Modular & Multi-Step Lab Code**: Lab code that defines reusable functions, classes, branching
   pipelines, or multi-component integrations MUST have failing automated tests written before
   implementation, followed by authentic implementation and verification across unit, integration,
-  boundary, and error-path cases. External LLM/API integration tests MUST execute against real
-  configured endpoints (or replay recorded real responses under Principle III) and MAY be separated
-  by test markers when credentials are absent, without altering or mocking the lab implementation.
+  boundary, and error-path cases. Thin lesson entry scripts whose reusable logic lives in
+  TDD-verified shared helper modules MAY be verified via real integration execution once those
+  helper modules pass their automated tests. External LLM/API integration tests MUST execute
+  against real configured endpoints (or replay recorded real responses under Principle III) and MAY
+  be separated by test markers when credentials are absent, without altering or mocking the lab
+  implementation.
 
 ### V. Multilingual & Pedagogical Code Standards
 
@@ -99,4 +102,4 @@ plans, tasks, and code reviews MUST verify compliance with these principles.
   adherence to pedagogical clarity, research-backed decisions, authentic execution, TDD gates, and
   language standards.
 
-**Version**: 1.1.2 | **Ratified**: 2026-12-01 | **Last Amended**: 2026-12-01
+**Version**: 1.1.3 | **Ratified**: 2026-12-01 | **Last Amended**: 2026-12-01
