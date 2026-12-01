@@ -1,0 +1,6 @@
+{
+  "provider": "ollama",
+  "model": "gemma4:e4b",
+  "status_code": 200,
+  "content": "주어진 문서에 해당 정보가 포함되어 있지 않습니다."
+}

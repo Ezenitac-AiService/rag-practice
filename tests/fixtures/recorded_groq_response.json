@@ -1,0 +1,6 @@
+{
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "status_code": 200,
+  "content": "아반떼의 제조사는 현대입니다."
+}

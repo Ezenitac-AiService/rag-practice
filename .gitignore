@@ -8,3 +8,15 @@ wheels/
 
 # Virtual environments
 .venv
+
+# Secrets and local environment
+.env
+.env.*
+
+# Test and runtime caches
+.pytest_cache/
+
+# Generated vector stores (recreated by lessons 05-08)
+faiss_car_prices/
+chroma_db/
+chroma_db_modern/
