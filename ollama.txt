@@ -1,0 +1,6 @@
+
+올라마 설치후, bge-m3 모델 설치
+ollama pull bge-m3
+
+cmd에서 올라마에 bge-m3 모델에 임베딩 요청
+curl http://localhost:11434/api/embeddings -d "{\"model\": \"bge-m3\", \"prompt\": \"안녕, 오늘 날씨 어때?\"}"
