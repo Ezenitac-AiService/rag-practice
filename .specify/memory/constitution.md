@@ -13,7 +13,7 @@ This project reviews and updates instructional materials and lab code for a voca
 course preparing entry-level developers. Target learners are non-CS-major job seekers with a high
 school diploma or higher. All curriculum updates and exercises MUST follow incremental difficulty
 progression, MUST NOT assume prior computer science theory, and MUST explain unavoidable technical
-terms inline in plain language.
+terms inline in plain language (within Korean comments for learner-facing code).
 
 ### II. Evidence-Based Decisions (NON-NEGOTIABLE)
 
@@ -35,7 +35,8 @@ implementations.
   costs, tests MAY record the response from an initial real API call and replay that saved response
   during subsequent test runs instead of invoking the live API. Recorded fixtures MUST originate
   from an actual API response and MUST scrub secrets (API keys, tokens, PII) before storage; tests
-  replaying them MUST NOT alter or hardcode the lab implementation itself.
+  replaying them MUST NOT alter or hardcode the lab implementation itself. Recorded fixtures SHOULD
+  be refreshed periodically or when upstream API schemas change.
 
 ### IV. Pragmatic Test-Driven Development (TDD)
 
@@ -65,8 +66,8 @@ use Korean when appropriate for the exercise.
 | --- | --- | --- |
 | User conversation, Q&A | Korean | Direct, clear, and responsive to user intent |
 | Git commit messages | Korean | Specific, detailed, and friendly summary of changes |
-| Lab code (syntax & identifiers) | English | Idiomatic naming; avoid cryptic, non-standard abbreviations |
-| Lab code comments | Korean | Specific, friendly, non-major-accessible explanations |
+| Lab & test code (syntax & identifiers) | English | Idiomatic naming; avoid cryptic, non-standard abbreviations |
+| Lab & test code comments | Korean | Specific, friendly, non-major-accessible explanations |
 | Reasoning, specs, plans, docs | English | Concise, declarative, BCP 14-compliant prose |
 
 ## Development Workflow & Quality Gates
@@ -95,6 +96,7 @@ plans, tasks, and code reviews MUST verify compliance with these principles.
   - `MINOR`: Addition of new principles/sections or material expansion of governance rules.
   - `PATCH`: Clarifications, wording improvements, or non-semantic refinements.
 - **Compliance Review**: Every specification, implementation plan, and pull request MUST confirm
-  adherence to research-backed decisions, authentic execution, TDD gates, and language standards.
+  adherence to pedagogical clarity, research-backed decisions, authentic execution, TDD gates, and
+  language standards.
 
-**Version**: 1.1.1 | **Ratified**: 2026-12-01 | **Last Amended**: 2026-12-01
+**Version**: 1.1.2 | **Ratified**: 2026-12-01 | **Last Amended**: 2026-12-01
