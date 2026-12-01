@@ -1,0 +1,125 @@
+"""Lesson 14: English Wine Wiki Collection & Cross-Lingual RAG Chatbot."""
+
+import os
+import dotenv
+import streamlit as st
+from langchain_chroma import Chroma
+from langchain_huggingface import HuggingFaceEmbeddings
+
+from rag_helpers.llm_provider import invoke_with_fallback
+from rag_helpers.rag_utils import build_rag_prompt_template, format_docs_for_context
+from rag_helpers.wine_wiki import (
+    articles_to_documents,
+    fetch_wikipedia_articles,
+    load_wine_wiki_snapshot,
+    save_wine_wiki_snapshot,
+)
+
+# ==============================================================================
+# [14단계] 영문 Wine Wiki 수집 + 한→영 교차언어(Cross-Lingual) RAG
+# - 한국어로 질문("스테이크에 어울리는 와인은?")해도 BAAI/bge-m3 다국어 임베딩이
+#   영문 Wikipedia 와인 문서에서 알맞은 페어링 근거를 찾아 한국어로 답변합니다.
+# - 오프라인 수업 안정성을 위해 저장소의 로컬 스냅샷(data/wine_wiki_articles.json)을 우선
+#   사용하며, 사이드바 버튼으로 실제 Wikipedia API 재수집도 체험할 수 있습니다.
+# ==============================================================================
+dotenv.load_dotenv(".env")
+GROQ_API_KEY = os.getenv("GROQ_API_KEY", "").strip()
+GROQ_MODEL = (os.getenv("GROQ_MODEL") or "").strip() or "openai/gpt-oss-120b"
+OLLAMA_MODEL = (os.getenv("OLLAMA_MODEL") or "").strip() or "gemma4:e4b"
+LLM_PROVIDER = (os.getenv("LLM_PROVIDER") or "").strip() or "auto"
+
+WINE_SNAPSHOT_PATH = "data/wine_wiki_articles.json"
+CHROMA_WINE_DIR = "./chroma_db_wine"
+WINE_COLLECTION = "wine_wiki_en"
+
+
+@st.cache_resource(show_spinner="다국어 임베딩과 Wine Wiki 벡터 저장소를 불러오는 중입니다...")
+def load_wine_retriever():
+    """Load or build the Chroma retriever from the local Wine Wiki snapshot."""
+    embeddings = HuggingFaceEmbeddings(
+        model_name="BAAI/bge-m3",
+        model_kwargs={"device": "cpu"},
+        encode_kwargs={"normalize_embeddings": True},
+    )
+    if os.path.exists(CHROMA_WINE_DIR):
+        vectorstore = Chroma(
+            collection_name=WINE_COLLECTION,
+            embedding_function=embeddings,
+            persist_directory=CHROMA_WINE_DIR,
+        )
+    else:
+        articles = load_wine_wiki_snapshot(WINE_SNAPSHOT_PATH)
+        docs = articles_to_documents(articles, chunk_size=700, chunk_overlap=50)
+        vectorstore = Chroma.from_documents(
+            documents=docs,
+            embedding=embeddings,
+            collection_name=WINE_COLLECTION,
+            persist_directory=CHROMA_WINE_DIR,
+        )
+    return vectorstore.as_retriever(search_kwargs={"k": 4})
+
+
+st.set_page_config(page_title="14단계: Wine Wiki 교차언어 RAG", page_icon="🍷")
+st.title("🍷 14단계: 영문 Wine Wiki 수집 & 교차언어 RAG")
+
+with st.expander("단계 안내 ([이전 단계] → [이번 단계] → [다음 단계])", expanded=False):
+    st.markdown(
+        "- **[이전 단계]** 13단계: 다양한 문서 포맷(.txt~.xlsx) 파싱 기반 RAG를 완성했음\n"
+        "- **[이번 단계]** 14단계: 영문 Wikipedia 와인 지식을 수집·색인하고 한국어로 교차언어 검색 수행\n"
+        "- **[다음 단계]** 15단계: 음식 이름을 직접 입력하는 대신 음식 사진을 올리면 Vision AI가 분석해 와인을 추천"
+    )
+
+with st.sidebar:
+    st.subheader("Wine Wiki 데이터 관리")
+    st.caption(f"로컬 스냅샷: `{WINE_SNAPSHOT_PATH}`")
+    if st.button("Wikipedia API에서 최신 문서 다시 수집"):
+        try:
+            with st.spinner("영문 Wikipedia API에서 와인 문서를 수집 중입니다..."):
+                articles = fetch_wikipedia_articles()
+                save_wine_wiki_snapshot(articles, WINE_SNAPSHOT_PATH)
+            st.success(f"{len(articles)}개 영문 와인 문서를 새로 저장했습니다.")
+        except Exception as exc:
+            st.warning(f"온라인 수집 실패(기존 로컬 스냅샷 사용 가능): {exc}")
+
+retriever = load_wine_retriever()
+prompt_template = build_rag_prompt_template(
+    "다음 영문 Wikipedia 와인 지식 문맥을 바탕으로 한국어로 친절하게 답변하세요"
+)
+
+if "messages_stage14" not in st.session_state:
+    st.session_state.messages_stage14 = []
+
+for msg in st.session_state.messages_stage14:
+    with st.chat_message(msg["role"]):
+        st.markdown(msg["content"])
+
+if query := st.chat_input("한국어로 음식이나 와인을 물어보세요 (예: 스테이크와 어울리는 와인은?)"):
+    st.session_state.messages_stage14.append({"role": "user", "content": query})
+    with st.chat_message("user"):
+        st.markdown(query)
+
+    with st.chat_message("assistant"):
+        try:
+            docs = retriever.invoke(query)
+            context_text = format_docs_for_context(docs)
+            prompt_messages = prompt_template.format_messages(context=context_text, question=query)
+            result = invoke_with_fallback(
+                prompt_messages,
+                temperature=0.0,
+                provider_mode=LLM_PROVIDER,
+                groq_api_key=GROQ_API_KEY,
+                groq_model=GROQ_MODEL,
+                ollama_model=OLLAMA_MODEL,
+            )
+            titles = sorted({str(d.metadata.get("source", "")) for d in docs if d.metadata.get("source")})
+            footer = "\n\n**참고 Wine Wiki:** " + ", ".join(f"`{t}`" for t in titles) if titles else ""
+            reply = f"{result.content}{footer}"
+            if result.fallback_used and result.fallback_reason:
+                st.caption(f"폴백 안내: {result.fallback_reason}")
+            st.markdown(reply)
+            st.caption(f"응답 제공자: {result.provider}")
+        except Exception as exc:
+            reply = f"Wine Wiki 질의 중 오류가 발생했습니다: {exc}"
+            st.error(reply)
+
+    st.session_state.messages_stage14.append({"role": "assistant", "content": reply})

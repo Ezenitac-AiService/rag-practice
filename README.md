@@ -42,13 +42,28 @@ uv sync
 | **6단계** | `06_tabular_rag.py` | **캡스톤 1**: 엑셀(`car_prices.xlsx`) 표 데이터 RAG + 범위 밖 질문 거절 | 필요 (2-way 공용 모듈) | `uv run python 06_tabular_rag.py` |
 | **7단계** | `07_pdf_rag.py` | **캡스톤 2**: 기본 PDF(`PyMuPDFLoader`) + `Chroma` 대화형 Q&A | 필요 (2-way 공용 모듈) | `uv run python 07_pdf_rag.py` |
 | **8단계** | `08_modern_pdf_rag.py` | **최신 트렌드 개선**: `PyMuPDF 2.x (to_markdown)` 마크다운 변환 + 헤더 기반 구조 청킹 | 필요 (2-way 공용 모듈) | `uv run python 08_modern_pdf_rag.py` |
+| **9단계** | `09_streamlit_chatbot.py` | **웹 챗봇 기초**: Streamlit 세션 상태(`st.chat_message`) 기반 멀티턴 웹 챗봇 (RAG 미연결) | 필요 (2-way 공용 모듈) | `uv run streamlit run 09_streamlit_chatbot.py` |
+| **10단계** | `10_streamlit_rag_chatbot.py` | **웹 RAG 통합**: 사전 색인된 `Chroma` PDF 저장소 + 출처 표기 + 범위 밖 거절 | 필요 (2-way 공용 모듈) | `uv run streamlit run 10_streamlit_rag_chatbot.py` |
+| **11단계** | `11_web_doc_upload_rag.py` | **세션 문서 업로드 RAG**: 브라우저 업로드 문서의 세션 전용 `FAISS` 색인·질의 | 필요 (2-way 공용 모듈) | `uv run streamlit run 11_web_doc_upload_rag.py` |
+| **12단계** | `12_category_rag_chatbot.py` | **카테고리 영구 RAG**: `Chroma` 영구 카테고리 생성·중복 파일명 교체·범위 제한 검색 | 필요 (2-way 공용 모듈) | `uv run streamlit run 12_category_rag_chatbot.py` |
+| **13단계** | `13_multiformat_rag_chatbot.py` | **다중 문서 형식 RAG**: `.txt`, `.md`, `.html`, `.pdf`, `.pptx`, `.xlsx` 통합 파싱 (`.ppt` 안내) | 필요 (2-way 공용 모듈) | `uv run streamlit run 13_multiformat_rag_chatbot.py` |
+| **14단계** | `14_wine_wiki_rag.py` | **Wine Wiki 교차언어 RAG**: 영문 Wikipedia 와인 문서 수집·로컬 스냅샷 + 한→영 검색 | 필요 (2-way 공용 모듈) | `uv run streamlit run 14_wine_wiki_rag.py` |
+| **15단계** | `15_wine_sommelier_vision_rag.py` | **음식 사진 와인 소믈리에**: 2-way Vision(`qwen/qwen3.8-27b` / `gemma4:e4b`) + 비음식 거절 | 필요 (2-way Vision/LLM) | `uv run streamlit run 15_wine_sommelier_vision_rag.py` |
+| **16단계** | `16_local_korean_tts.py` | **로컬 한국어 TTS 기초**: `Supertonic` ONNX CPU 음성 합성 및 `.wav` 저장 | 불필요 (로컬 CPU) | `uv run python 16_local_korean_tts.py` |
+| **17단계** | `17_voice_chatbot.py` | **음성 지원 기본 웹 챗봇**: 자동 음성 토글(기본 ON) + 인라인 오디오 플레이어 | 필요 (2-way + 로컬 TTS) | `uv run streamlit run 17_voice_chatbot.py` |
+| **18단계** | `18_voice_rag_chatbot.py` | **최종 통합 음성 RAG**: 카테고리 문서 RAG / 와인 소믈리에 모드 전환 + 음성 합성 | 필요 (2-way + 로컬 TTS) | `uv run streamlit run 18_voice_rag_chatbot.py` |
+
+### 실행 환경 안내 (Windows 10 & Ubuntu)
+- **공통 하드웨어 기준**: Windows 10 (i7-4770 / 16GB RAM / GTX 960 2GB VRAM) 및 Ubuntu 26.10 (N100 CPU) 환경에서 C++ 빌드 도구나 2GB 초과 GPU VRAM 없이 CPU 기반으로 동작하도록 구성되었습니다.
+- **Vision 폴백 모델**: `.env`에 `GROQ_VISION_MODEL=qwen/qwen3.8-27b`(기본값)를 사용하며, 키 미설정·429 한도 초과 시 로컬 Ollama `gemma4:e4b`로 자동 전환됩니다.
+- **로컬 한국어 TTS 캐시**: 16~18단계 최초 실행 시 `Supertonic` ONNX 모델(~400MB)이 `~/.cache/supertonic3/`에 1회 자동 저장됩니다.
 
 ---
 
 ## 3. 공용 헬퍼 모듈 및 자동화 테스트
 
-6~8단계에서 공통으로 사용하는 2-way LLM 폴백 로직과 청킹/포매팅 유틸리티는 `rag_helpers/` 패키지에 분리되어 있으며, `pytest` 단위·경계·기록 응답 재사용(Recorded Replay) 테스트로 검증됩니다.
+6~18단계에서 공통으로 사용하는 2-way LLM/Vision 폴백, 다중 포맷 파서, 영구 카테고리 저장소, Wine Wiki 수집기, 로컬 한국어 TTS 유틸리티는 `rag_helpers/` 패키지에 분리되어 있으며, `pytest`로 검증됩니다.
 
 ```bash
-uv run pytest
+uv run pytest -m "not integration"
 ```

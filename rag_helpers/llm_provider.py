@@ -1,11 +1,18 @@
 """2-way LLM provider helper (Groq cloud primary with Ollama gemma4:e4b fallback)."""
 
 from dataclasses import dataclass
+import base64
+import io
 import time
 from typing import Any, Callable, Literal
 from groq import Groq
+from langchain_core.messages import HumanMessage
 from langchain_groq import ChatGroq
 from langchain_ollama import ChatOllama
+from PIL import Image, UnidentifiedImageError
+
+DEFAULT_GROQ_VISION_MODEL = "qwen/qwen3.8-27b"
+DEFAULT_OLLAMA_VISION_MODEL = "gemma4:e4b"
 
 # Literal: 지정된 문자열 값("groq" 또는 "ollama")만 허용하도록 타입을 제한하는 표시입니다.
 ProviderName = Literal["groq", "ollama"]
@@ -245,4 +252,57 @@ def invoke_with_fallback(
         "- 클라우드 사용: .env 파일에 유효한 GROQ_API_KEY를 설정하세요.\n"
         f"- 로컬 사용: Ollama 설치 후 'ollama pull {ollama_model}' 명령을 실행하세요.\n"
         f"(상세 오류: {joined_errors})"
+    )
+
+
+def prepare_image_data_uri(
+    image_bytes: bytes,
+    *,
+    max_dimension: int = 1024,
+) -> str:
+    """Validate and resize image if larger than max_dimension, returning a JPEG base64 data URI."""
+    if not image_bytes:
+        raise ValueError("이미지 데이터가 비어 있습니다.")
+
+    try:
+        with Image.open(io.BytesIO(image_bytes)) as img:
+            rgb_img = img.convert("RGB")
+            # 너무 큰 고해상도 사진은 토큰과 메모리(2GB VRAM)를 과도하게 사용하므로 최대 변 길이를 제한합니다.
+            if max(rgb_img.size) > max_dimension:
+                rgb_img.thumbnail((max_dimension, max_dimension), Image.Resampling.LANCZOS)
+            buffer = io.BytesIO()
+            rgb_img.save(buffer, format="JPEG", quality=85)
+            encoded = base64.b64encode(buffer.getvalue()).decode("utf-8")
+            return f"data:image/jpeg;base64,{encoded}"
+    except (UnidentifiedImageError, OSError) as exc:
+        raise ValueError(f"유효한 이미지 파일이 아닙니다: {exc}") from exc
+
+
+def invoke_vision_with_fallback(
+    prompt_text: str,
+    image_bytes: bytes,
+    *,
+    temperature: float = 0.0,
+    groq_api_key: str | None = None,
+    groq_vision_model: str = DEFAULT_GROQ_VISION_MODEL,
+    ollama_vision_model: str = DEFAULT_OLLAMA_VISION_MODEL,
+    provider_mode: str = "auto",
+) -> LLMInvocationResult:
+    """Invoke 2-way Vision (Groq primary, Ollama fallback) using LangChain HumanMessage."""
+    # provider_mode 유효성을 이미지 처리 전에 먼저 검증합니다.
+    resolve_provider_order(provider_mode, groq_api_key)
+    data_uri = prepare_image_data_uri(image_bytes)
+    vision_message = HumanMessage(
+        content=[
+            {"type": "text", "text": prompt_text},
+            {"type": "image_url", "image_url": {"url": data_uri}},
+        ]
+    )
+    return invoke_with_fallback(
+        [vision_message],
+        temperature=temperature,
+        provider_mode=provider_mode,
+        groq_api_key=groq_api_key,
+        groq_model=groq_vision_model,
+        ollama_model=ollama_vision_model,
     )
