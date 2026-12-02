@@ -55,10 +55,25 @@ print(f"\n2) 청킹 결과 요약")
 print(f"   - 공백 제거 전 청크 수: {len(all_chunks)}개")
 print(f"   - 유효한 최종 청크 수: {len(valid_chunks)}개")
 
-# 5. 앞부분 청크 2개를 직접 출력해 크기와 겹침(Overlap) 눈으로 확인하기
+# 5. 앞부분 청크 2개를 직접 출력해 기본 크기 확인하기
 print("\n3) 생성된 청크 미리보기 (앞 2개)")
 for index, chunk in enumerate(valid_chunks[:2], start=1):
     page_num = chunk.metadata.get("page", "알 수 없음")
-    preview = chunk.page_content.replace("\n", " ")[:180]
+    preview = chunk.page_content.replace("\n", " ")[:200]
     print(f"\n   [청크 {index}] (원본 페이지: {page_num}, 길이: {len(chunk.page_content)}자)")
     print(f"   내용 미리보기: {preview}...")
+
+# 6. 실제 겹침(Overlap) 확인하기
+# - 앞쪽 페이지들은 700자보다 짧아 1청크로 끝나므로 겹침이 없습니다.
+# - 700자를 넘어 실제로 2개 이상으로 쪼개진 같은 페이지의 인접 청크 쌍을 찾아 비교합니다.
+print("\n4) 실제 겹침(Overlap) 구간 확인 (700자를 넘어 분할된 동일 페이지 청크)")
+for i in range(len(valid_chunks) - 1):
+    prev_chunk, next_chunk = valid_chunks[i], valid_chunks[i + 1]
+    if prev_chunk.metadata.get("page") == next_chunk.metadata.get("page"):
+        page_num = prev_chunk.metadata.get("page")
+        prev_tail = prev_chunk.page_content[-80:].replace("\n", " ")
+        next_head = next_chunk.page_content[:80].replace("\n", " ")
+        print(f"\n   [청크 {i + 1} ↔ 청크 {i + 2}] (같은 원본 페이지: {page_num})")
+        print(f"   - 앞 청크 끝부분: ...{prev_tail}")
+        print(f"   - 뒤 청크 앞부분: {next_head}...")
+        break
