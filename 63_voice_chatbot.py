@@ -9,10 +9,10 @@ from rag_helpers.llm_provider import invoke_with_fallback
 from rag_helpers.tts_service import synthesize_korean_speech
 
 # ==============================================================================
-# [17단계] 음성 답변 지원 기본 웹 챗봇 (RAG 미연결)
-# - 16a·16b단계에서 로컬 한국어 TTS 단독 스크립트와 모듈화 구조를 확인했습니다.
-# - 이번 단계에서는 9단계 기본 웹 챗봇에 자동 음성 합성 토글(기본 ON)과 st.audio를 연결합니다.
-# - 아직 사내 문서(RAG)는 연결되지 않았으므로, 18단계에서 RAG와 음성을 최종 통합합니다.
+# [63단계] 음성 답변 지원 기본 웹 챗봇 (RAG 미연결)
+# - 61·62단계에서 로컬 한국어 TTS 단독 스크립트와 모듈화 구조를 확인했습니다.
+# - 이번 단계에서는 32단계 기본 웹 챗봇에 자동 음성 합성 토글(기본 ON)과 st.audio를 연결합니다.
+# - 아직 사내 문서(RAG)는 연결되지 않았으므로, 64단계에서 RAG와 음성을 최종 통합합니다.
 # ==============================================================================
 dotenv.load_dotenv(".env")
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "").strip()
@@ -20,14 +20,14 @@ GROQ_MODEL = (os.getenv("GROQ_MODEL") or "").strip() or "openai/gpt-oss-120b"
 OLLAMA_MODEL = (os.getenv("OLLAMA_MODEL") or "").strip() or "gemma4:e4b"
 LLM_PROVIDER = (os.getenv("LLM_PROVIDER") or "").strip() or "auto"
 
-st.set_page_config(page_title="17단계: 음성 지원 기본 웹 챗봇", page_icon="🔊")
-st.title("🔊 17단계: 음성 지원 기본 웹 챗봇")
+st.set_page_config(page_title="63단계: 음성 지원 기본 웹 챗봇", page_icon="🔊")
+st.title("🔊 63단계: 음성 지원 기본 웹 챗봇")
 
 with st.expander("단계 안내 ([이전 단계] → [이번 단계] → [다음 단계])", expanded=False):
     st.markdown(
-        "- **[이전 단계]** 16단계: 로컬 CPU 한국어 TTS로 `.wav` 파일 생성을 확인했음\n"
-        "- **[이번 단계]** 17단계: 기본 웹 챗봇에 자동 음성 합성 토글(기본 ON)과 인라인 오디오 플레이어 연결\n"
-        "- **[다음 단계]** 18단계: 카테고리 문서 RAG 및 와인 소믈리에와 로컬 한국어 음성을 완전 통합"
+        "- **[이전 단계]** 62단계: 로컬 CPU 한국어 TTS로 `.wav` 파일 생성을 확인했음\n"
+        "- **[이번 단계]** 63단계: 기본 웹 챗봇에 자동 음성 합성 토글(기본 ON)과 인라인 오디오 플레이어 연결\n"
+        "- **[다음 단계]** 64단계: 카테고리 문서 RAG 및 와인 소믈리에와 로컬 한국어 음성을 완전 통합"
     )
 
 if "messages_stage17" not in st.session_state:

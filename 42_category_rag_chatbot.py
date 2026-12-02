@@ -11,8 +11,8 @@ from rag_helpers.llm_provider import invoke_with_fallback
 from rag_helpers.rag_utils import build_rag_prompt_template, format_docs_for_context
 
 # ==============================================================================
-# [12단계] 카테고리 기반 영구 문서 RAG 챗봇
-# - 11단계는 새로고침하면 문서가 사라지고, 주제별 폴더/카테고리 구분이 불가능했습니다.
+# [42단계] 카테고리 기반 영구 문서 RAG 챗봇
+# - 34단계는 새로고침하면 문서가 사라지고, 주제별 폴더/카테고리 구분이 불가능했습니다.
 # - Chroma 영구 저장소(chroma_db_categories)와 CategoryVectorStore를 도입해
 #   카테고리를 생성하고, 문서를 영구 등록(동일 파일명은 덮어쓰기)하며, 선택 카테고리만 검색합니다.
 # ==============================================================================
@@ -39,14 +39,14 @@ def load_category_store() -> CategoryVectorStore:
     return store
 
 
-st.set_page_config(page_title="12단계: 카테고리 영구 RAG", page_icon="🗂️")
-st.title("🗂️ 12단계: 카테고리 기반 영구 문서 RAG 챗봇")
+st.set_page_config(page_title="42단계: 카테고리 영구 RAG", page_icon="🗂️")
+st.title("🗂️ 42단계: 카테고리 기반 영구 문서 RAG 챗봇")
 
 with st.expander("단계 안내 ([이전 단계] → [이번 단계] → [다음 단계])", expanded=False):
     st.markdown(
-        "- **[이전 단계]** 11단계: 세션 메모리에만 저장되는 일회성 업로드 RAG를 구현했음\n"
-        "- **[이번 단계]** 12단계: 영구 카테고리 생성·문서 등록(중복 파일명 자동 교체)·카테고리별 검색 구현\n"
-        "- **[다음 단계]** 13단계: `.txt`/`.pdf`를 넘어 `.md`, `.html`, `.pptx`, `.xlsx`까지 지원하는 다중 포맷 업그레이드"
+        "- **[이전 단계]** 41단계: 세션 메모리에만 저장되는 일회성 업로드 RAG를 구현했음\n"
+        "- **[이번 단계]** 42단계: 영구 카테고리 생성·문서 등록(중복 파일명 자동 교체)·카테고리별 검색 구현\n"
+        "- **[다음 단계]** 43단계: `.txt`/`.pdf`를 넘어 `.md`, `.html`, `.pptx`, `.xlsx`까지 지원하는 다중 포맷 업그레이드"
     )
 
 store = load_category_store()

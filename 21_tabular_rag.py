@@ -6,8 +6,8 @@ import pandas as pd
 from langchain_community.vectorstores import FAISS
 from langchain_huggingface import HuggingFaceEmbeddings
 
-# 1단계에서는 파일 안에 직접 적었던 2-way LLM 연결 코드를,
-# 6단계부터는 재사용하기 좋게 분리해 둔 공용 모듈(rag_helpers)에서 불러옵니다.
+# 11단계에서는 파일 안에 직접 적었던 2-way LLM 연결 코드를,
+# 21단계부터는 재사용하기 좋게 분리해 둔 공용 모듈(rag_helpers)에서 불러옵니다.
 from rag_helpers.llm_provider import invoke_with_fallback
 from rag_helpers.rag_utils import (
     build_rag_prompt_template,
@@ -17,14 +17,14 @@ from rag_helpers.rag_utils import (
 )
 
 # ==============================================================================
-# [6단계] 정형(표) 데이터 기반 RAG 완성하기 (캡스톤 1)
-# - 5단계에서 만든 FAISS 벡터 DB와 1단계의 2-way LLM(공용 모듈)을 하나로 연결합니다.
+# [21단계] 정형(표) 데이터 기반 RAG 완성하기 (캡스톤 1)
+# - 15단계에서 만든 FAISS 벡터 DB와 11단계의 2-way LLM(공용 모듈)을 하나로 연결합니다.
 # - 이번 단계부터는 재사용 가능한 기능을 rag_helpers 공용 모듈에서 불러와 코드를 깔끔하게 유지합니다.
 # ==============================================================================
 print("=" * 60)
-print("[이전 단계] 5단계: FAISS 벡터 DB에 데이터를 저장하고 관련 문서를 검색했음")
-print("[이번 단계] 6단계: 검색된 표 데이터와 2-way LLM을 결합한 RAG 파이프라인 실행")
-print("[다음 단계] 7단계: 긴 PDF 문서를 대상으로 대화형 Q&A RAG 시스템 만들기")
+print("[이전 단계] 15단계: FAISS 벡터 DB에 데이터를 저장하고 관련 문서를 검색했음")
+print("[이번 단계] 21단계: 검색된 표 데이터와 2-way LLM을 결합한 RAG 파이프라인 실행")
+print("[다음 단계] 22단계: 긴 PDF 문서를 대상으로 대화형 Q&A RAG 시스템 만들기")
 print("=" * 60)
 
 # 1. .env 파일에서 API 키와 모델 설정 불러오기
@@ -45,7 +45,7 @@ except FileNotFoundError as exc:
     raise SystemExit(1)
 
 # 3. 텍스트를 숫자 벡터로 바꿔 주는 임베딩 모델(BAAI/bge-m3) 준비
-# (5단계에서 벡터 DB를 만들 때 쓴 것과 반드시 같은 임베딩 모델을 써야 검색이 정확합니다.)
+# (15단계에서 벡터 DB를 만들 때 쓴 것과 반드시 같은 임베딩 모델을 써야 검색이 정확합니다.)
 print("\n1) 임베딩 모델(BAAI/bge-m3) 로드 중...")
 embeddings = HuggingFaceEmbeddings(
     model_name="BAAI/bge-m3",
@@ -53,9 +53,9 @@ embeddings = HuggingFaceEmbeddings(
     encode_kwargs={"normalize_embeddings": True},
 )
 
-# 4. 5단계에서 생성한 FAISS 저장소가 있으면 재사용하고, 없으면 엑셀을 읽어 새로 생성합니다.
+# 4. 15단계에서 생성한 FAISS 저장소가 있으면 재사용하고, 없으면 엑셀을 읽어 새로 생성합니다.
 if os.path.exists(FAISS_DB_PATH):
-    print(f"2) 5단계에서 생성한 FAISS 저장소 재사용: {FAISS_DB_PATH}")
+    print(f"2) 15단계에서 생성한 FAISS 저장소 재사용: {FAISS_DB_PATH}")
     # allow_dangerous_deserialization=True: 내가 직접 만든 로컬 인덱스 파일을 불러올 때만 켜는 안전 옵션입니다.
     vectorstore = FAISS.load_local(
         FAISS_DB_PATH,

@@ -18,15 +18,15 @@ from rag_helpers.rag_utils import (
 )
 
 # ==============================================================================
-# [8단계] 최신 트렌드 개선 - 구조 인식 마크다운 파싱(PyMuPDF 2.x) + 헤더 기반 청킹
-# - 7단계의 PyMuPDFLoader는 제목(#)과 표(|) 구조를 단순 텍스트로 뭉개는 한계가 있습니다.
+# [23단계] 최신 트렌드 개선 - 구조 인식 마크다운 파싱(PyMuPDF 2.x) + 헤더 기반 청킹
+# - 22단계의 PyMuPDFLoader는 제목(#)과 표(|) 구조를 단순 텍스트로 뭉개는 한계가 있습니다.
 # - PyMuPDF 2.x의 to_markdown()으로 PDF를 마크다운으로 변환한 뒤 MarkdownHeaderTextSplitter로
 #   나누면 제목 계층 메타데이터(h1, h2, h3)가 보존되어 검색 정확도와 문맥 이해가 좋아집니다.
 # ==============================================================================
 print("=" * 60)
-print("[이전 단계] 7단계: 기본 PDF 텍스트 추출(PyMuPDFLoader) 기반 RAG를 구현했음")
-print("[이번 단계] 8단계: PyMuPDF 2.x 마크다운 변환 + 헤더 기반 청킹으로 품질 업그레이드")
-print("[완성] 1단계~8단계 전체 RAG 커리큘럼 완주!")
+print("[이전 단계] 22단계: 기본 PDF 텍스트 추출(PyMuPDFLoader) 기반 RAG를 구현했음")
+print("[이번 단계] 23단계: PyMuPDF 2.x 마크다운 변환 + 헤더 기반 청킹으로 품질 업그레이드")
+print("[다음 단계] 31단계: Streamlit 웹 채팅 UI 기초 구현하기")
 print("=" * 60)
 
 # 1. 환경 변수(.env) 불러오기
@@ -37,7 +37,7 @@ LLM_PROVIDER = os.getenv("LLM_PROVIDER", "auto").strip()
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "gemma4:e4b").strip() or "gemma4:e4b"
 
 PDF_FILE_PATH = "전자정부웹사이트UIUX가이드라인.pdf"
-# 7단계(./chroma_db)와 데이터가 섞이지 않도록 8단계 전용 폴더를 따로 씁니다.
+# 22단계(./chroma_db)와 데이터가 섞이지 않도록 23단계 전용 폴더를 따로 씁니다.
 CHROMA_MODERN_DIR = "./chroma_db_modern"
 
 try:
@@ -46,7 +46,7 @@ except FileNotFoundError as exc:
     print(f"\n[오류] {exc}")
     raise SystemExit(1)
 
-# 2. 기존 단순 텍스트 청킹(7단계) vs 최신 마크다운 구조 청킹(8단계) 나란히 비교
+# 2. 기존 단순 텍스트 청킹(22단계) vs 최신 마크다운 구조 청킹(23단계) 나란히 비교
 # - with 문(컨텍스트 매니저): PDF 파일을 연 뒤 작업이 끝나면 자동으로 안전하게 닫아 줍니다.
 print(f"\n1) PDF 마크다운 구조 추출 중 (PyMuPDF 2.x to_markdown): {PDF_FILE_PATH}")
 with pymupdf.open(PDF_FILE_PATH) as pdf_doc:
@@ -55,21 +55,21 @@ with pymupdf.open(PDF_FILE_PATH) as pdf_doc:
 # 마크다운 제목(#, ##, ###) 단위로 먼저 나누고, 긴 문단만 추가로 700자 제한 분할합니다.
 modern_chunks = split_markdown_with_headers(markdown_text, chunk_size=700, chunk_overlap=50)
 
-# 비교를 위해 7단계 방식(단순 텍스트 추출 + 글자 수 분할)도 함께 실행해 청크 개수를 비교합니다.
+# 비교를 위해 22단계 방식(단순 텍스트 추출 + 글자 수 분할)도 함께 실행해 청크 개수를 비교합니다.
 baseline_docs = PyMuPDFLoader(PDF_FILE_PATH).load()
 baseline_chunks = filter_non_empty_chunks(
     RecursiveCharacterTextSplitter(chunk_size=700, chunk_overlap=50).split_documents(baseline_docs)
 )
 
-print("\n2) 7단계(기본 텍스트) vs 8단계(마크다운 구조) 청킹 비교")
-print(f"   - 7단계 기본 청크 수: {len(baseline_chunks)}개 | 샘플 메타데이터: {baseline_chunks[0].metadata}")
+print("\n2) 22단계(기본 텍스트) vs 23단계(마크다운 구조) 청킹 비교")
+print(f"   - 22단계 기본 청크 수: {len(baseline_chunks)}개 | 샘플 메타데이터: {baseline_chunks[0].metadata}")
 if modern_chunks:
-    print(f"   - 8단계 구조 청크 수: {len(modern_chunks)}개 | 샘플 메타데이터: {modern_chunks[0].metadata}")
+    print(f"   - 23단계 구조 청크 수: {len(modern_chunks)}개 | 샘플 메타데이터: {modern_chunks[0].metadata}")
 else:
     print("[오류] 마크다운 추출 결과가 비어 있습니다.")
     raise SystemExit(1)
 
-# 3. 8단계 전용 Chroma 벡터 DB(./chroma_db_modern) 저장 및 검색기 준비
+# 3. 23단계 전용 Chroma 벡터 DB(./chroma_db_modern) 저장 및 검색기 준비
 print("\n3) 임베딩 모델(BAAI/bge-m3) 로드 및 최신 컬렉션 준비 중...")
 embeddings = HuggingFaceEmbeddings(
     model_name="BAAI/bge-m3",

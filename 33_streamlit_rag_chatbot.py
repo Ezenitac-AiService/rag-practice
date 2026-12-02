@@ -16,9 +16,9 @@ from rag_helpers.rag_utils import (
 )
 
 # ==============================================================================
-# [10단계] 웹 챗봇 + PDF RAG 결합
-# - 9단계 웹 챗봇은 외부/내부 문서 지식이 없어 비공개 문서 질문에 답하지 못했습니다.
-# - 8단계의 Chroma 벡터 저장소(chroma_db_modern)를 연결해 출처와 함께 근거 기반 답변을 제공합니다.
+# [33단계] 웹 챗봇 + PDF RAG 결합
+# - 32단계 웹 챗봇은 외부/내부 문서 지식이 없어 비공개 문서 질문에 답하지 못했습니다.
+# - 23단계의 Chroma 벡터 저장소(chroma_db_modern)를 연결해 출처와 함께 근거 기반 답변을 제공합니다.
 # ==============================================================================
 dotenv.load_dotenv(".env")
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "").strip()
@@ -62,14 +62,14 @@ def load_retriever():
     return vectorstore.as_retriever(search_kwargs={"k": 4})
 
 
-st.set_page_config(page_title="10단계: Streamlit RAG 챗봇", page_icon="📚")
-st.title("📚 10단계: Streamlit PDF RAG 챗봇")
+st.set_page_config(page_title="33단계: Streamlit RAG 챗봇", page_icon="📚")
+st.title("📚 33단계: Streamlit PDF RAG 챗봇")
 
 with st.expander("단계 안내 ([이전 단계] → [이번 단계] → [다음 단계])", expanded=False):
     st.markdown(
-        "- **[이전 단계]** 9단계: RAG 없는 기본 Streamlit 웹 챗봇을 구현했음\n"
-        "- **[이번 단계]** 10단계: 사전 색인된 전자정부 UI/UX PDF 벡터 저장소를 연결해 출처 기반 RAG 응답 제공\n"
-        "- **[다음 단계]** 11단계: 코드에 고정된 PDF 대신 사용자가 브라우저에서 직접 문서를 업로드해 질의하는 기능 추가"
+        "- **[이전 단계]** 32단계: RAG 없는 기본 Streamlit 웹 챗봇을 구현했음\n"
+        "- **[이번 단계]** 33단계: 사전 색인된 전자정부 UI/UX PDF 벡터 저장소를 연결해 출처 기반 RAG 응답 제공\n"
+        "- **[다음 단계]** 34단계: 코드에 고정된 PDF 대신 사용자가 브라우저에서 직접 문서를 업로드해 질의하는 기능 추가"
     )
 
 retriever = load_retriever()

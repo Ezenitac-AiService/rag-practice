@@ -1,0 +1,76 @@
+"""Lesson 51: Standalone English Wikipedia & Cross-Lingual Chroma Search Base."""
+
+import json
+from pathlib import Path
+import requests
+from langchain_chroma import Chroma
+from langchain_core.documents import Document
+from langchain_huggingface import HuggingFaceEmbeddings
+
+# ==============================================================================
+# [51단계] 영문 Wikipedia 수집 & 교차언어(한→영) 검색 기초 (단일 파일)
+# - 공용 헬퍼(wine_wiki.py) 없이 Wikipedia API 호출, JSON 스냅샷, Chroma 검색을 직접 작성합니다.
+# - 다국어 임베딩(BAAI/bge-m3)을 쓰면 한국어 질문으로도 영문 문서의 의미를 찾아낼 수 있습니다.
+# ==============================================================================
+print("=" * 60)
+print("[이전 단계] 44단계: 다중 문서 포맷을 지원하는 카테고리 웹 RAG 챗봇을 완성했음")
+print("[이번 단계] 51단계: 단일 파일로 영문 위키 스냅샷 로드 + 한국어→영문 교차언어 검색 체험")
+print("[다음 단계] 52단계: Wine Wiki 수집·색인·출처 표기를 갖춘 대화형 웹 RAG 챗봇")
+print("=" * 60)
+
+SNAPSHOT_PATH = Path("data/wine_wiki_articles.json")
+WIKI_TOPICS = ["Cabernet Sauvignon", "Chardonnay", "Pinot Noir"]
+# Wikimedia API는 식별 가능한 User-Agent 헤더가 없으면 403 Forbidden으로 차단합니다.
+WIKI_HEADERS = {"User-Agent": "27RAGCurriculumBot/1.0 (https://github.com/example/27_RAG) requests"}
+
+# 1. 기존 스냅샷 재사용 (없을 때만 영문 Wikipedia API에서 기본 3개 주제 수집)
+if SNAPSHOT_PATH.exists():
+    articles = json.loads(SNAPSHOT_PATH.read_text(encoding="utf-8"))
+    print(f"\n1) 기존 영문 위키 스냅샷 재사용: {SNAPSHOT_PATH} ({len(articles)}개 문서)")
+else:
+    print("\n1) 영문 Wikipedia API에서 와인 문서 수집 중...")
+    resp = requests.get(
+        "https://en.wikipedia.org/w/api.php",
+        headers=WIKI_HEADERS,
+        params={
+            "action": "query",
+            "format": "json",
+            "prop": "extracts",
+            "explaintext": True,
+            "exintro": True,
+            "titles": "|".join(WIKI_TOPICS),
+        },
+        timeout=15,
+    )
+    resp.raise_for_status()
+    pages = resp.json().get("query", {}).get("pages", {}).values()
+    articles = [
+        {"title": p["title"], "extract": p.get("extract", ""), "url": f"https://en.wikipedia.org/wiki/{p['title'].replace(' ', '_')}"}
+        for p in pages
+        if p.get("extract")
+    ]
+    SNAPSHOT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    SNAPSHOT_PATH.write_text(json.dumps(articles, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"   -> 저장 완료: {SNAPSHOT_PATH} ({len(articles)}개 문서)")
+
+docs = [
+    Document(
+        page_content=(a.get("extract") or a.get("text", ""))[:1500],
+        metadata={"title": a["title"], "url": a.get("url", "")},
+    )
+    for a in articles
+]
+
+# 2. 다국어 임베딩(BAAI/bge-m3) + 인메모리 Chroma(persist_directory=None) 색인
+print("\n2) 다국어 임베딩(BAAI/bge-m3)으로 영문 문서를 인메모리 Chroma에 색인 중...")
+embeddings = HuggingFaceEmbeddings(model_name="BAAI/bge-m3", encode_kwargs={"normalize_embeddings": True})
+vectorstore = Chroma.from_documents(documents=docs, embedding=embeddings, persist_directory=None)
+
+# 3. 한국어 질문으로 영문 문서 교차언어 검색
+default_query = "스테이크와 어울리는 레드 와인을 추천해 주세요"
+query = input(f"\n3) 한국어 질문을 입력하세요 (Enter 시 기본 질문): ").strip() or default_query
+results = vectorstore.similarity_search(query, k=2)
+
+print(f"\n[한국어 질문에 대한 영문 위키 검색 결과 Top 2]")
+for idx, doc in enumerate(results, start=1):
+    print(f"  {idx}. [{doc.metadata.get('title')}] {doc.page_content[:180].replace(chr(10), ' ')}...")

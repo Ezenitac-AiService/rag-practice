@@ -21,5 +21,6 @@ faiss_car_prices/
 chroma_db/
 chroma_db_modern/
 chroma_db_categories/
+chroma_db_category_base/
 chroma_db_wine/
 outputs/

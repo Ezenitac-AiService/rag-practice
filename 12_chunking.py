@@ -5,14 +5,14 @@ from langchain_community.document_loaders import PyMuPDFLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 # ==============================================================================
-# [2단계] 문서 로딩(Document Loading) 및 청킹(Chunking)
+# [12단계] 문서 로딩(Document Loading) 및 청킹(Chunking)
 # - PDF처럼 긴 문서를 한 번에 AI에게 주면 글자 수 제한과 비용 문제가 생깁니다.
 # - 문서를 작은 조각(Chunk, 청크)으로 나누는 과정이 RAG의 첫 번째 데이터 준비 단계입니다.
 # ==============================================================================
 print("=" * 60)
-print("[이전 단계] 1단계: LLM은 외부 문서를 직접 알지 못함을 확인함")
-print("[이번 단계] 2단계: PDF 문서를 불러와 겹침(Overlap)이 있는 작은 청크로 나누기")
-print("[다음 단계] 3단계: 글자를 컴퓨터가 계산할 수 있는 숫자(벡터)로 바꾸는 '임베딩'")
+print("[이전 단계] 11단계: LLM은 외부 문서를 직접 알지 못함을 확인함")
+print("[이번 단계] 12단계: PDF 문서를 불러와 겹침(Overlap)이 있는 작은 청크로 나누기")
+print("[다음 단계] 13단계: 글자를 컴퓨터가 계산할 수 있는 숫자(벡터)로 바꾸는 '임베딩'")
 print("=" * 60)
 
 PDF_FILE_PATH = "전자정부웹사이트UIUX가이드라인.pdf"

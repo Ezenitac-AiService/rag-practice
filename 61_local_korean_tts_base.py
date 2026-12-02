@@ -6,19 +6,19 @@ import subprocess
 from supertonic import TTS
 
 # ==============================================================================
-# [16a단계] 로컬 한국어 음성 합성(TTS) 최소 구조 체험 (단일 파일)
+# [61단계] 로컬 한국어 음성 합성(TTS) 최소 구조 체험 (단일 파일)
 # - 공용 헬퍼 모듈 없이 supertonic 라이브러리의 기본 API만 직접 호출합니다.
 # - 사용자가 입력한 문장을 CPU에서 한국어 음성(.wav)으로 바꾸는 가장 단순한 구조입니다.
 # - 최초 실행 시 약 400MB 모델이 사용자 캐시(~/.cache/supertonic3/)에 1회 자동 저장됩니다.
 # ==============================================================================
 print("=" * 60)
-print("[이전 단계] 15단계: 음식 사진 Vision + Wine Wiki 소믈리에 챗봇을 완성했음")
-print("[이번 단계] 16a단계: 단일 파일로 input 문장을 로컬 한국어 음성(.wav)으로 변환")
-print("[다음 단계] 16b단계: 모듈화·텍스트 전처리·예외 처리·속도(RTF) 측정으로 개선")
+print("[이전 단계] 54단계: 음식 사진 Vision + Wine Wiki 소믈리에 챗봇을 완성했음")
+print("[이번 단계] 61단계: 단일 파일로 input 문장을 로컬 한국어 음성(.wav)으로 변환")
+print("[다음 단계] 62단계: 모듈화·텍스트 전처리·예외 처리·속도(RTF) 측정으로 개선")
 print("=" * 60)
 
 # 1. 저장 폴더 및 출력 파일 경로 준비
-output_path = Path("outputs/stage16a_korean_base.wav")
+output_path = Path("outputs/stage61_korean_base.wav")
 output_path.parent.mkdir(parents=True, exist_ok=True)
 
 # 2. 로컬 ONNX TTS 엔진과 기본 화자 스타일("M1") 불러오기

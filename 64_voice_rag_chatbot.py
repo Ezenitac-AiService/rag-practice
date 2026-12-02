@@ -21,8 +21,8 @@ from rag_helpers.tts_service import synthesize_korean_speech
 from rag_helpers.wine_wiki import articles_to_documents, load_wine_wiki_snapshot
 
 # ==============================================================================
-# [18단계] 최종 통합: 음성 지원 RAG + 와인 소믈리에 웹 챗봇
-# - 17단계의 음성 챗봇에 13단계(다중 포맷 카테고리 RAG)와 15단계(음식 사진 와인 소믈리에)를
+# [64단계] 최종 통합: 음성 지원 RAG + 와인 소믈리에 웹 챗봇
+# - 63단계의 음성 챗봇에 44단계(다중 포맷 카테고리 RAG)와 54단계(음식 사진 와인 소믈리에)를
 #   하나의 웹 앱으로 결합합니다.
 # - 사이드바 모드 선택기("문서 카테고리 RAG" vs "와인 소믈리에")와 자동 음성 토글(기본 ON)을
 #   통해 문서 질의응답과 멀티모달 와인 추천 결과를 텍스트와 한국어 음성으로 동시에 제공합니다.
@@ -92,14 +92,14 @@ def load_shared_resources():
     return category_store, wine_vs.as_retriever(search_kwargs={"k": 4})
 
 
-st.set_page_config(page_title="18단계: 음성 지원 RAG & 소믈리에", page_icon="🎙️")
-st.title("🎙️ 18단계: 음성 지원 RAG & 와인 소믈리에 챗봇")
+st.set_page_config(page_title="64단계: 음성 지원 RAG & 소믈리에", page_icon="🎙️")
+st.title("🎙️ 64단계: 음성 지원 RAG & 와인 소믈리에 챗봇")
 
 with st.expander("단계 안내 ([이전 단계] → [이번 단계] → [완성])", expanded=False):
     st.markdown(
-        "- **[이전 단계]** 17단계: 음성 지원 기본 웹 챗봇(RAG 미연결)을 구현했음\n"
-        "- **[이번 단계]** 18단계: 카테고리 문서 RAG + 음식 사진 와인 소믈리에 + 로컬 한국어 음성 합성 통합\n"
-        "- **[완성]** 9~18단계 웹·다중포맷·멀티모달 Vision·로컬 한국어 TTS RAG 커리큘럼 완주!"
+        "- **[이전 단계]** 63단계: 음성 지원 기본 웹 챗봇(RAG 미연결)을 구현했음\n"
+        "- **[이번 단계]** 64단계: 카테고리 문서 RAG + 음식 사진 와인 소믈리에 + 로컬 한국어 음성 합성 통합\n"
+        "- **[완성]** 11~64단계 웹·다중포맷·멀티모달 Vision·로컬 한국어 TTS RAG 커리큘럼 완주!"
     )
 
 category_store, wine_retriever = load_shared_resources()

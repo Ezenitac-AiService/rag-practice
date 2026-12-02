@@ -11,8 +11,8 @@ from rag_helpers.llm_provider import invoke_with_fallback
 from rag_helpers.rag_utils import build_rag_prompt_template, format_docs_for_context
 
 # ==============================================================================
-# [11단계] 웹 문서 업로드 RAG 챗봇 (세션 격리형)
-# - 10단계에서는 코드에 고정된 PDF만 질문할 수 있었습니다.
+# [34단계] 웹 문서 업로드 RAG 챗봇 (세션 격리형)
+# - 33단계에서는 코드에 고정된 PDF만 질문할 수 있었습니다.
 # - 이번 단계에서는 브라우저에서 문서를 직접 업로드해 즉시 색인하고 질의합니다.
 # - 단, FAISS 벡터 저장소를 st.session_state(메모리)에만 보관하므로 새로고침 시 초기화되고
 #   주제별 카테고리 분류가 어렵다는 한계를 체험합니다.
@@ -34,14 +34,14 @@ def load_embeddings():
     )
 
 
-st.set_page_config(page_title="11단계: 세션 문서 업로드 RAG", page_icon="📤")
-st.title("📤 11단계: 웹 문서 업로드 RAG 챗봇 (세션 격리)")
+st.set_page_config(page_title="34단계: 세션 문서 업로드 RAG", page_icon="📤")
+st.title("📤 34단계: 웹 문서 업로드 RAG 챗봇 (세션 격리)")
 
 with st.expander("단계 안내 ([이전 단계] → [이번 단계] → [다음 단계])", expanded=False):
     st.markdown(
-        "- **[이전 단계]** 10단계: 고정된 PDF 벡터 저장소 기반 웹 RAG 챗봇을 구현했음\n"
-        "- **[이번 단계]** 11단계: 브라우저에서 문서를 업로드해 현재 세션 전용 FAISS에 색인하고 질의\n"
-        "- **[다음 단계]** 12단계: 새로고침 후에도 유지되는 영구 카테고리/컬렉션별 문서 관리로 업그레이드"
+        "- **[이전 단계]** 33단계: 고정된 PDF 벡터 저장소 기반 웹 RAG 챗봇을 구현했음\n"
+        "- **[이번 단계]** 34단계: 브라우저에서 문서를 업로드해 현재 세션 전용 FAISS에 색인하고 질의\n"
+        "- **[다음 단계]** 41단계: 새로고침 후에도 유지되는 영구 카테고리/컬렉션별 문서 관리로 업그레이드"
     )
 
 embeddings = load_embeddings()

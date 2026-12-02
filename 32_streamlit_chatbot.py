@@ -8,8 +8,8 @@ from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from rag_helpers.llm_provider import invoke_with_fallback
 
 # ==============================================================================
-# [9단계] 웹 프레임워크(Streamlit) 기본 챗봇 - 브라우저 채팅 상태 관리 익히기
-# - 1~8단계의 터미널(CLI) 실행을 넘어, 브라우저에서 대화 기록을 유지하는 웹 UI를 만듭니다.
+# [32단계] 웹 프레임워크(Streamlit) 기본 챗봇 - 브라우저 채팅 상태 관리 익히기
+# - 1~23단계의 터미널(CLI) 실행을 넘어, 브라우저에서 대화 기록을 유지하는 웹 UI를 만듭니다.
 # - 아직 사내 문서(RAG)는 연결하지 않아 내부 규정 질문에는 답하지 못하는 한계를 체험합니다.
 # ==============================================================================
 dotenv.load_dotenv(".env")
@@ -18,14 +18,14 @@ GROQ_MODEL = (os.getenv("GROQ_MODEL") or "").strip() or "openai/gpt-oss-120b"
 OLLAMA_MODEL = (os.getenv("OLLAMA_MODEL") or "").strip() or "gemma4:e4b"
 LLM_PROVIDER = (os.getenv("LLM_PROVIDER") or "").strip() or "auto"
 
-st.set_page_config(page_title="9단계: 기본 Streamlit 웹 챗봇", page_icon="💬")
-st.title("💬 9단계: 기본 Streamlit 웹 챗봇")
+st.set_page_config(page_title="32단계: 기본 Streamlit 웹 챗봇", page_icon="💬")
+st.title("💬 32단계: 기본 Streamlit 웹 챗봇")
 
 with st.expander("단계 안내 ([이전 단계] → [이번 단계] → [다음 단계])", expanded=False):
     st.markdown(
-        "- **[이전 단계]** 8단계: CLI에서 구조 인식 PDF RAG 파이프라인을 완성했음\n"
-        "- **[이번 단계]** 9단계: Streamlit(`st.chat_message`, `st.session_state`)으로 멀티턴 웹 챗봇 구현 (RAG 미연결)\n"
-        "- **[다음 단계]** 10단계: 웹 챗봇에 PDF 벡터 저장소(RAG)를 연결해 근거 기반 답변 제공"
+        "- **[이전 단계]** 31단계: LLM/RAG 없이 `st.session_state`로 웹 채팅 UI 기초를 구현했음\n"
+        "- **[이번 단계]** 32단계: Streamlit(`st.chat_message`, `st.session_state`)으로 멀티턴 웹 챗봇 구현 (RAG 미연결)\n"
+        "- **[다음 단계]** 33단계: 웹 챗봇에 PDF 벡터 저장소(RAG)를 연결해 근거 기반 답변 제공"
     )
 
 # st.session_state: 브라우저를 새로고침하기 전까지 대화 내역을 기억하는 Streamlit 세션 저장소입니다.

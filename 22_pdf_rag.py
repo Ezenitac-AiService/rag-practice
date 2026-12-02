@@ -16,14 +16,14 @@ from rag_helpers.rag_utils import (
 )
 
 # ==============================================================================
-# [7단계] 기본 PDF 문서 대화형 Q&A RAG 시스템 (캡스톤 2)
-# - 2단계의 PDF 청킹(PyMuPDFLoader + RecursiveCharacterTextSplitter)과
+# [22단계] 기본 PDF 문서 대화형 Q&A RAG 시스템 (캡스톤 2)
+# - 12단계의 PDF 청킹(PyMuPDFLoader + RecursiveCharacterTextSplitter)과
 #   Chroma 벡터 DB 영속 저장, 공용 2-way LLM 모듈을 결합해 실전 PDF 챗봇을 만듭니다.
 # ==============================================================================
 print("=" * 60)
-print("[이전 단계] 6단계: 정형(표) 데이터로 첫 번째 RAG 파이프라인을 완성했음")
-print("[이번 단계] 7단계: 실제 PDF 문서를 Chroma DB에 저장하고 대화형 Q&A 구현하기")
-print("[다음 단계] 8단계: 최신 마크다운 구조 파싱(pymupdf4llm)으로 검색 품질 업그레이드하기")
+print("[이전 단계] 21단계: 정형(표) 데이터로 첫 번째 RAG 파이프라인을 완성했음")
+print("[이번 단계] 22단계: 실제 PDF 문서를 Chroma DB에 저장하고 대화형 Q&A 구현하기")
+print("[다음 단계] 23단계: 최신 마크다운 구조 파싱(pymupdf4llm)으로 검색 품질 업그레이드하기")
 print("=" * 60)
 
 # 1. 환경 변수(.env)에서 API 키와 모델 설정 불러오기

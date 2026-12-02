@@ -11,8 +11,8 @@ from rag_helpers.llm_provider import invoke_with_fallback
 from rag_helpers.rag_utils import build_rag_prompt_template, format_docs_for_context
 
 # ==============================================================================
-# [13단계] 다양한 문서 형식 지원 RAG 업그레이드
-# - 12단계에서는 .txt와 .pdf만 처리할 수 있었습니다.
+# [44단계] 다양한 문서 형식 지원 RAG 업그레이드
+# - 42단계에서는 .txt와 .pdf만 처리할 수 있었습니다.
 # - 이번 단계에서는 .txt, .md, .html, .pdf, .pptx, .xlsx 6종을 순수 파이썬 파서로 정규화하고,
 #   구형 .ppt나 손상된 파일 업로드 시 앱이 죽지 않고 친절한 한국어 안내를 제공합니다.
 # ==============================================================================
@@ -39,14 +39,14 @@ def load_category_store() -> CategoryVectorStore:
     return store
 
 
-st.set_page_config(page_title="13단계: 다중 문서 형식 RAG", page_icon="📑")
-st.title("📑 13단계: 다중 문서 형식 지원 RAG 챗봇")
+st.set_page_config(page_title="44단계: 다중 문서 형식 RAG", page_icon="📑")
+st.title("📑 44단계: 다중 문서 형식 지원 RAG 챗봇")
 
 with st.expander("단계 안내 ([이전 단계] → [이번 단계] → [다음 단계])", expanded=False):
     st.markdown(
-        "- **[이전 단계]** 12단계: 카테고리 영구 저장소를 구축했으나 `.txt`/`.pdf`만 지원했음\n"
-        "- **[이번 단계]** 13단계: `.txt`, `.md`, `.html`, `.pdf`, `.pptx`, `.xlsx` 통합 파싱 및 `.ppt`/손상 파일 안전 안내\n"
-        "- **[다음 단계]** 14단계: 영문 Wine Wiki 데이터를 수집해 한국어로 교차언어 검색하는 특화 RAG 구축"
+        "- **[이전 단계]** 43단계: 단일 파일로 6가지 문서 포맷 텍스트 추출 원리를 확인했음\n"
+        "- **[이번 단계]** 44단계: `.txt`, `.md`, `.html`, `.pdf`, `.pptx`, `.xlsx` 통합 파싱 및 `.ppt`/손상 파일 안전 안내\n"
+        "- **[다음 단계]** 51단계: 영문 Wine Wiki 데이터를 수집해 한국어로 교차언어 검색하는 특화 RAG 구축"
     )
 
 store = load_category_store()

@@ -6,20 +6,20 @@ import time
 from rag_helpers.tts_service import synthesize_korean_speech
 
 # ==============================================================================
-# [16b단계] 로컬 한국어 음성 합성(TTS) 모듈화 및 안정화 - 챗봇 연동을 위한 개선
-# - 16a단계에서는 단일 파일로 기본 합성을 체험했지만, 챗봇에 바로 연결하려면
+# [62단계] 로컬 한국어 음성 합성(TTS) 모듈화 및 안정화 - 챗봇 연동을 위한 개선
+# - 61단계에서는 단일 파일로 기본 합성을 체험했지만, 챗봇에 바로 연결하려면
 #   1) 마크다운/URL/출처 번호 제거, 2) 빈 문자열/문장부호 예외 처리, 3) 모델 캐싱이 필요합니다.
 # - 이번 단계에서는 rag_helpers/tts_service.py를 통해 실무형 구조와 속도(RTF)를 확인합니다.
 # ==============================================================================
 print("=" * 60)
-print("[이전 단계] 16a단계: 단일 파일로 input 문장을 로컬 한국어 음성으로 변환해 보았음")
-print("[이번 단계] 16b단계: 모듈화·텍스트 전처리·예외 처리 및 속도(RTF) 측정 실습")
-print("[다음 단계] 17단계: 기본 Streamlit 웹 챗봇에 자동 음성 답변 토글과 오디오 플레이어 연결")
+print("[이전 단계] 61단계: 단일 파일로 input 문장을 로컬 한국어 음성으로 변환해 보았음")
+print("[이번 단계] 62단계: 모듈화·텍스트 전처리·예외 처리 및 속도(RTF) 측정 실습")
+print("[다음 단계] 63단계: 기본 Streamlit 웹 챗봇에 자동 음성 답변 토글과 오디오 플레이어 연결")
 print("=" * 60)
 
 OUTPUT_DIR = Path("outputs")
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-OUTPUT_WAV = OUTPUT_DIR / "stage16b_korean_sample.wav"
+OUTPUT_WAV = OUTPUT_DIR / "stage62_korean_sample.wav"
 
 sample_text = (
     "안녕하세요! 저는 인터넷 연결이나 유료 클라우드 API 없이 "

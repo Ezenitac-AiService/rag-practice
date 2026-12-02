@@ -18,8 +18,8 @@ from rag_helpers.rag_utils import build_rag_prompt_template, format_docs_for_con
 from rag_helpers.wine_wiki import articles_to_documents, load_wine_wiki_snapshot
 
 # ==============================================================================
-# [15단계] 음식 사진 Vision 분석 + Wine Wiki 소믈리에 챗봇
-# - 14단계에서는 사용자가 음식 설명을 직접 텍스트로 입력해야 했습니다.
+# [54단계] 음식 사진 Vision 분석 + Wine Wiki 소믈리에 챗봇
+# - 52단계에서는 사용자가 음식 설명을 직접 텍스트로 입력해야 했습니다.
 # - 이번 단계에서는 음식 사진을 올리면 2-way Vision(Groq qwen3.8-27b / Ollama gemma4:e4b)이
 #   음식 여부를 먼저 판별한 뒤, 음식이 맞으면 Wine Wiki에서 어울리는 와인을 검색해 추천합니다.
 # ==============================================================================
@@ -86,14 +86,14 @@ def load_wine_retriever():
     return vectorstore.as_retriever(search_kwargs={"k": 4})
 
 
-st.set_page_config(page_title="15단계: AI 와인 소믈리에", page_icon="🍽️")
-st.title("🍽️ 15단계: 음식 사진 Vision + Wine Wiki 소믈리에")
+st.set_page_config(page_title="54단계: AI 와인 소믈리에", page_icon="🍽️")
+st.title("🍽️ 54단계: 음식 사진 Vision + Wine Wiki 소믈리에")
 
 with st.expander("단계 안내 ([이전 단계] → [이번 단계] → [다음 단계])", expanded=False):
     st.markdown(
-        "- **[이전 단계]** 14단계: 텍스트 질문으로 영문 Wine Wiki 교차언어 RAG를 구현했음\n"
-        "- **[이번 단계]** 15단계: 음식 사진 Vision 분석(비음식 이미지 거절 포함) + Wine Wiki 페어링 추천\n"
-        "- **[다음 단계]** 16단계: 텍스트 답변을 로컬 한국어 TTS 음성으로 합성하는 기능 학습"
+        "- **[이전 단계]** 53단계: 단일 파일로 이미지 크기 조절·Base64 변환·2-way Vision 분석을 확인했음\n"
+        "- **[이번 단계]** 54단계: 음식 사진 Vision 분석(비음식 이미지 거절 포함) + Wine Wiki 페어링 추천\n"
+        "- **[다음 단계]** 61단계: 텍스트 답변을 로컬 한국어 TTS 음성으로 합성하는 기능 학습"
     )
 
 retriever = load_wine_retriever()

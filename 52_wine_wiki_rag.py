@@ -16,7 +16,7 @@ from rag_helpers.wine_wiki import (
 )
 
 # ==============================================================================
-# [14단계] 영문 Wine Wiki 수집 + 한→영 교차언어(Cross-Lingual) RAG
+# [52단계] 영문 Wine Wiki 수집 + 한→영 교차언어(Cross-Lingual) RAG
 # - 한국어로 질문("스테이크에 어울리는 와인은?")해도 BAAI/bge-m3 다국어 임베딩이
 #   영문 Wikipedia 와인 문서에서 알맞은 페어링 근거를 찾아 한국어로 답변합니다.
 # - 오프라인 수업 안정성을 위해 저장소의 로컬 스냅샷(data/wine_wiki_articles.json)을 우선
@@ -59,14 +59,14 @@ def load_wine_retriever():
     return vectorstore.as_retriever(search_kwargs={"k": 4})
 
 
-st.set_page_config(page_title="14단계: Wine Wiki 교차언어 RAG", page_icon="🍷")
-st.title("🍷 14단계: 영문 Wine Wiki 수집 & 교차언어 RAG")
+st.set_page_config(page_title="52단계: Wine Wiki 교차언어 RAG", page_icon="🍷")
+st.title("🍷 52단계: 영문 Wine Wiki 수집 & 교차언어 RAG")
 
 with st.expander("단계 안내 ([이전 단계] → [이번 단계] → [다음 단계])", expanded=False):
     st.markdown(
-        "- **[이전 단계]** 13단계: 다양한 문서 포맷(.txt~.xlsx) 파싱 기반 RAG를 완성했음\n"
-        "- **[이번 단계]** 14단계: 영문 Wikipedia 와인 지식을 수집·색인하고 한국어로 교차언어 검색 수행\n"
-        "- **[다음 단계]** 15단계: 음식 이름을 직접 입력하는 대신 음식 사진을 올리면 Vision AI가 분석해 와인을 추천"
+        "- **[이전 단계]** 51단계: 단일 파일로 영문 위키 스냅샷 로드 및 한→영 교차언어 검색을 확인했음\n"
+        "- **[이번 단계]** 52단계: 영문 Wikipedia 와인 지식을 수집·색인하고 한국어로 교차언어 검색 수행\n"
+        "- **[다음 단계]** 53단계: 음식 이름을 직접 입력하는 대신 음식 사진을 올리면 Vision AI가 분석해 와인을 추천"
     )
 
 with st.sidebar:
