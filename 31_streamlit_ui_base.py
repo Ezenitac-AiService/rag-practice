@@ -17,16 +17,19 @@ import streamlit as st
 st.set_page_config(
     page_title="31단계: 웹 챗봇 UI 기초",
     page_icon="💬",
+    layout="centered",
+    initial_sidebar_state="collapsed",
 )
 st.title("💬 31단계: Streamlit 웹 챗봇 UI 기초")
-st.info(
-    "- **[이전 단계]** 23단계: 마크다운 구조 기반의 현대적 PDF RAG를 "
-    "완성했음\n"
-    "- **[이번 단계]** 31단계: LLM/RAG 없이 `st.session_state`로 "
-    "대화 기록을 유지하는 웹 채팅 UI 기초\n"
-    "- **[다음 단계]** 32단계: 이 웹 채팅 UI에 2-way LLM을 연결해 "
-    "실제 AI 응답 생성"
-)
+with st.expander("단계 안내 (이전 → 이번 → 다음)", expanded=False):
+    st.markdown(
+        "- **[이전 단계]** 23단계: 마크다운 구조 기반의 현대적 "
+        "PDF RAG를 완성했음\n"
+        "- **[이번 단계]** 31단계: LLM/RAG 없이 "
+        "`st.session_state`로 대화 기록을 유지하는 웹 채팅 UI 기초\n"
+        "- **[다음 단계]** 32단계: 이 웹 채팅 UI에 2-way LLM을 "
+        "연결해 실제 AI 응답 생성"
+    )
 
 if "messages" not in st.session_state:
     st.session_state.messages = [

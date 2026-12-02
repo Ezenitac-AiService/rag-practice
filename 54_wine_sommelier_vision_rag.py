@@ -122,6 +122,8 @@ def load_wine_retriever():
 st.set_page_config(
     page_title="54단계: AI 와인 소믈리에",
     page_icon="🍽️",
+    layout="centered",
+    initial_sidebar_state="auto",
 )
 st.title("🍽️ 54단계: 음식 사진 Vision + Wine Wiki 소믈리에")
 
@@ -157,7 +159,7 @@ with st.sidebar:
         st.image(
             uploaded_photo,
             caption="업로드된 사진",
-            use_container_width=True,
+            width="stretch",
         )
 
 for msg in st.session_state.messages_stage15:

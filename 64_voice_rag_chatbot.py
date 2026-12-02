@@ -136,6 +136,8 @@ def load_shared_resources():
 st.set_page_config(
     page_title="64단계: 음성 지원 RAG & 소믈리에",
     page_icon="🎙️",
+    layout="centered",
+    initial_sidebar_state="auto",
 )
 st.title("🎙️ 64단계: 음성 지원 RAG & 와인 소믈리에 챗봇")
 
@@ -224,7 +226,7 @@ with st.sidebar:
             st.image(
                 uploaded_photo,
                 caption="업로드된 음식 사진",
-                use_container_width=True,
+                width="stretch",
             )
 
 for msg in st.session_state.messages_stage18:

@@ -34,6 +34,8 @@ LLM_PROVIDER = (os.getenv("LLM_PROVIDER") or "").strip() or "auto"
 st.set_page_config(
     page_title="32단계: 기본 Streamlit 웹 챗봇",
     page_icon="💬",
+    layout="centered",
+    initial_sidebar_state="collapsed",
 )
 st.title("💬 32단계: 기본 Streamlit 웹 챗봇")
 

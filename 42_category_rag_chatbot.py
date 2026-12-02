@@ -62,6 +62,8 @@ def load_category_store() -> CategoryVectorStore:
 st.set_page_config(
     page_title="42단계: 카테고리 영구 RAG",
     page_icon="🗂️",
+    layout="centered",
+    initial_sidebar_state="auto",
 )
 st.title("🗂️ 42단계: 카테고리 기반 영구 문서 RAG 챗봇")
 

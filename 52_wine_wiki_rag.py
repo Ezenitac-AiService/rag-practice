@@ -88,6 +88,8 @@ def load_wine_retriever():
 st.set_page_config(
     page_title="52단계: Wine Wiki 교차언어 RAG",
     page_icon="🍷",
+    layout="centered",
+    initial_sidebar_state="auto",
 )
 st.title("🍷 52단계: 영문 Wine Wiki 수집 & 교차언어 RAG")
 

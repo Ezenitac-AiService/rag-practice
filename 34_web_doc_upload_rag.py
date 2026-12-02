@@ -50,6 +50,8 @@ def load_embeddings():
 st.set_page_config(
     page_title="34단계: 세션 문서 업로드 RAG",
     page_icon="📤",
+    layout="centered",
+    initial_sidebar_state="auto",
 )
 st.title("📤 34단계: 웹 문서 업로드 RAG 챗봇 (세션 격리)")
 

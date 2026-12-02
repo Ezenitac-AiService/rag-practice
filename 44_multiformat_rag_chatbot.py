@@ -59,6 +59,8 @@ def load_category_store() -> CategoryVectorStore:
 st.set_page_config(
     page_title="44단계: 다중 문서 형식 RAG",
     page_icon="📑",
+    layout="centered",
+    initial_sidebar_state="auto",
 )
 st.title("📑 44단계: 다중 문서 형식 지원 RAG 챗봇")
 

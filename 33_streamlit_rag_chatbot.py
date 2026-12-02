@@ -87,6 +87,8 @@ def load_retriever():
 st.set_page_config(
     page_title="33단계: Streamlit RAG 챗봇",
     page_icon="📚",
+    layout="centered",
+    initial_sidebar_state="collapsed",
 )
 st.title("📚 33단계: Streamlit PDF RAG 챗봇")
 

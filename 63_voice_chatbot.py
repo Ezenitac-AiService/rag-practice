@@ -36,6 +36,8 @@ LLM_PROVIDER = (os.getenv("LLM_PROVIDER") or "").strip() or "auto"
 st.set_page_config(
     page_title="63단계: 음성 지원 기본 웹 챗봇",
     page_icon="🔊",
+    layout="centered",
+    initial_sidebar_state="auto",
 )
 st.title("🔊 63단계: 음성 지원 기본 웹 챗봇")
 
