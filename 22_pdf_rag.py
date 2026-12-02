@@ -1,4 +1,6 @@
-"""Lesson 7: Interactive Baseline PDF Document Q&A RAG (Capstone 2)."""
+"""
+Lesson 7: Interactive Baseline PDF Document Q&A RAG (Capstone 2).
+"""
 
 import os
 import dotenv
@@ -15,23 +17,40 @@ from rag_helpers.rag_utils import (
     validate_file_exists,
 )
 
-# ==============================================================================
+# ====================================================================
 # [22단계] 기본 PDF 문서 대화형 Q&A RAG 시스템 (캡스톤 2)
-# - 12단계의 PDF 청킹(PyMuPDFLoader + RecursiveCharacterTextSplitter)과
-#   Chroma 벡터 DB 영속 저장, 공용 2-way LLM 모듈을 결합해 실전 PDF 챗봇을 만듭니다.
-# ==============================================================================
+# - 12단계의 PDF 청킹(PyMuPDFLoader +
+#   RecursiveCharacterTextSplitter)과
+# Chroma 벡터 DB 영속 저장, 공용 2-way LLM 모듈을 결합해 실전 PDF
+# 챗봇을 만듭니다.
+# ====================================================================
 print("=" * 60)
-print("[이전 단계] 21단계: 정형(표) 데이터로 첫 번째 RAG 파이프라인을 완성했음")
-print("[이번 단계] 22단계: 실제 PDF 문서를 Chroma DB에 저장하고 대화형 Q&A 구현하기")
-print("[다음 단계] 23단계: 최신 마크다운 구조 파싱(pymupdf4llm)으로 검색 품질 업그레이드하기")
+print(
+    "[이전 단계] 21단계: 정형(표) 데이터로 첫 번째 RAG 파이프라인을 "
+    "완성했음"
+)
+print(
+    "[이번 단계] 22단계: 실제 PDF 문서를 Chroma DB에 저장하고 대화형 "
+    "Q&A 구현하기"
+)
+print(
+    "[다음 단계] 23단계: 최신 마크다운 구조 파싱(pymupdf4llm)으로 "
+    "검색 품질 업그레이드하기"
+)
 print("=" * 60)
 
 # 1. 환경 변수(.env)에서 API 키와 모델 설정 불러오기
 dotenv.load_dotenv(".env")
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "").strip()
-GROQ_MODEL = (os.getenv("GROQ_MODEL") or "").strip() or "openai/gpt-oss-120b"
+GROQ_MODEL = (
+    (os.getenv("GROQ_MODEL")
+    or "").strip() or "openai/gpt-oss-120b"
+)
 LLM_PROVIDER = os.getenv("LLM_PROVIDER", "auto").strip()
-OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "gemma4:e4b").strip() or "gemma4:e4b"
+OLLAMA_MODEL = (
+    os.getenv("OLLAMA_MODEL", "gemma4:e4b").strip()
+    or "gemma4:e4b"
+)
 
 PDF_FILE_PATH = "전자정부웹사이트UIUX가이드라인.pdf"
 CHROMA_DB_DIR = "./chroma_db"
@@ -52,8 +71,10 @@ embeddings = HuggingFaceEmbeddings(
 )
 
 # 4. Chroma 벡터 DB 로드 또는 신규 생성
-# - Chroma는 폴더에 데이터를 자동으로 영구 저장(Persist)해 두기 때문에,
-#   두 번째 실행부터는 PDF를 다시 임베딩하지 않고 곧바로 연결할 수 있습니다.
+# - Chroma는 폴더에 데이터를 자동으로 영구 저장(Persist)해 두기
+#   때문에,
+# 두 번째 실행부터는 PDF를 다시 임베딩하지 않고 곧바로 연결할 수
+# 있습니다.
 if os.path.exists(CHROMA_DB_DIR) and os.listdir(CHROMA_DB_DIR):
     print(f"2) 기존 Chroma 지식 창고 연결: {CHROMA_DB_DIR}")
     vectorstore = Chroma(
@@ -63,11 +84,17 @@ if os.path.exists(CHROMA_DB_DIR) and os.listdir(CHROMA_DB_DIR):
     )
 else:
     print(f"2) 새 Chroma 지식 창고 생성 중: {PDF_FILE_PATH}")
-    # PyMuPDFLoader로 PDF 페이지를 읽고, RecursiveCharacterTextSplitter로 약 700자씩 나눕니다.
+    # PyMuPDFLoader로 PDF 페이지를 읽고,
+    # RecursiveCharacterTextSplitter로 약 700자씩 나눕니다.
     loader = PyMuPDFLoader(PDF_FILE_PATH)
     raw_docs = loader.load()
-    splitter = RecursiveCharacterTextSplitter(chunk_size=700, chunk_overlap=50)
-    splits = filter_non_empty_chunks(splitter.split_documents(raw_docs))
+    splitter = RecursiveCharacterTextSplitter(
+        chunk_size=700,
+        chunk_overlap=50,
+    )
+    splits = filter_non_empty_chunks(
+        splitter.split_documents(raw_docs)
+    )
     if not splits:
         print("[오류] PDF에서 추출된 유효한 텍스트 청크가 없습니다.")
         raise SystemExit(1)
@@ -78,11 +105,16 @@ else:
         collection_name="egov_uiux_baseline",
         persist_directory=CHROMA_DB_DIR,
     )
-    print(f"   -> 총 {len(splits)}개 청크 저장 완료 ({CHROMA_DB_DIR})")
+    print(
+        f"   -> 총 {len(splits)}개 청크 저장 완료 ({CHROMA_DB_DIR})"
+    )
 
-# 5. 검색기(Retriever: 질문과 가장 비슷한 상위 4개 청크 추출)와 프롬프트 템플릿 생성
+# 5. 검색기(Retriever: 질문과 가장 비슷한 상위 4개 청크 추출)와
+# 프롬프트 템플릿 생성
 retriever = vectorstore.as_retriever(search_kwargs={"k": 4})
-prompt_template = build_rag_prompt_template("다음 전자정부 UI/UX 가이드라인 문맥")
+prompt_template = build_rag_prompt_template(
+    "다음 전자정부 UI/UX 가이드라인 문맥"
+)
 
 
 def answer_pdf_question(question: str) -> None:
@@ -90,7 +122,10 @@ def answer_pdf_question(question: str) -> None:
     # 검색된 문서 조각들을 문맥 문자열로 합쳐 프롬프트에 넣습니다.
     docs = retriever.invoke(question)
     context_text = format_docs_for_context(docs)
-    prompt_messages = prompt_template.format_messages(context=context_text, question=question)
+    prompt_messages = prompt_template.format_messages(
+        context=context_text,
+        question=question,
+    )
     try:
         result = invoke_with_fallback(
             prompt_messages,
@@ -108,7 +143,8 @@ def answer_pdf_question(question: str) -> None:
 
 
 # 6. 범위 밖(Out-of-Scope) 질문 사전 검증
-# - 가이드라인 PDF와 무관한 질문에는 지어내지 않고 "모른다"고 답하는지 먼저 확인합니다.
+# - 가이드라인 PDF와 무관한 질문에는 지어내지 않고 "모른다"고 답하는지
+#   먼저 확인합니다.
 print("\n3) 범위 밖 질문 거절 동작 확인")
 out_of_scope_query = "2026년 프로야구 한국시리즈 우승팀은 어디인가요?"
 print(f"   테스트 질문: {out_of_scope_query}")
@@ -123,12 +159,14 @@ while True:
     try:
         user_query = input("\n질문 입력: ").strip()
     except EOFError:
-        # 파이프 입력이나 파일 끝(EOF, End Of File) 신호를 만나면 오류 없이 안전하게 종료합니다.
+        # 파이프 입력이나 파일 끝(EOF, End Of File) 신호를 만나면 오류
+        # 없이 안전하게 종료합니다.
         break
     if user_query.lower() == "q":
         print("PDF Q&A를 종료합니다.")
         break
     if not user_query:
-        # 아무 글자도 입력하지 않고 엔터만 누른 경우 다시 입력을 받습니다.
+        # 아무 글자도 입력하지 않고 엔터만 누른 경우 다시 입력을
+        # 받습니다.
         continue
     answer_pdf_question(user_query)

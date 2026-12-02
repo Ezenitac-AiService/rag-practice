@@ -1,15 +1,20 @@
 # 44. 다중 포맷 카테고리 RAG 챗봇
 
-실습 파일: `44_multiformat_rag_chatbot.py`, 사용 자료: `data/samples/` 등 6종 포맷
+실습 파일: `44_multiformat_rag_chatbot.py`, 사용 자료: `data/samples/`
+등 6종 포맷
 
 ## 앞 단계에서 이어받는 것
 
-[43. 다중 포맷 문서 파싱 기초](43_다중포맷_문서파싱_기초.md)에서 확인한 포맷별 파싱 로직을 `rag_helpers/document_parsers.py`(`parse_uploaded_bytes`)로 통합해 `42`단계 카테고리 웹 RAG에 연결합니다.
+[43. 다중 포맷 문서 파싱 기초][r1]에서 확인한 포맷별 파싱 로직을
+`rag_helpers/document_parsers.py`(`parse_uploaded_bytes`)로 통합해
+`42`단계 카테고리 웹 RAG에 연결합니다.
 
 ## 학습 목표
 
-- `.txt`, `.md`, `.html`, `.pdf`, `.pptx`, `.xlsx` 파일을 한 화면에서 업로드하고 통합 검색한다.
-- `.ppt` 구형 파일이나 손상된 파일 업로드 시 앱이 죽지 않고 친절한 한국어 안내를 출력함을 확인한다.
+- `.txt`, `.md`, `.html`, `.pdf`, `.pptx`, `.xlsx` 파일을 한 화면에서
+  업로드하고 통합 검색한다.
+- `.ppt` 구형 파일이나 손상된 파일 업로드 시 앱이 죽지 않고 친절한
+  한국어 안내를 출력함을 확인한다.
 
 ## 사전 준비
 
@@ -18,7 +23,8 @@
 ## 개념 설명
 
 ```text
-브라우저 업로드(6종 포맷) ─▶ parse_uploaded_bytes ─▶ CategoryVectorStore ─▶ 2-way LLM 답변
+브라우저 업로드(6종 포맷) ─▶ parse_uploaded_bytes
+  ─▶ CategoryVectorStore ─▶ 2-way LLM 답변
 ```
 
 ## 단계별 실습
@@ -27,25 +33,26 @@
 uv run streamlit run 44_multiformat_rag_chatbot.py
 ```
 
-| 확인 | 방법 |
-| --- | --- |
-| PPTX 검색 | `data/samples/sample.pptx` 업로드 후 발표자 노트 내용 질문 시 답하는지 확인 |
-| 예외 안내 | 빈 파일이나 `.ppt` 확장자 파일 업로드 시 앱 중단 없이 안내가 뜨는지 확인 |
+- **PPTX 검색**: `data/samples/sample.pptx` 업로드 후 발표자 노트 내용
+  질문 시 답하는지 확인
+- **예외 안내**: 빈 파일이나 `.ppt` 확장자 파일 업로드 시 앱 중단 없이
+  안내가 뜨는지 확인
 
 ## 이번 단계의 한계 → 다음 단계
 
-| 겪는 한계 | 다음 해결 |
-| --- | --- |
-| 사용자가 직접 가진 문서만 검색 가능 | 외부 영문 Wikipedia 지식을 수집해 한국어로 검색하는 교차언어 RAG |
+- **사용자가 직접 가진 문서만 검색 가능**: 외부 영문 Wikipedia 지식을
+  수집해 한국어로 검색하는 교차언어 RAG
 
 **다음 교안:** [51. 영문 위키 & 교차언어 검색 기초](51_영문위키_교차언어_기초.md)
 
 ## 확인 문제와 응용 과제
 
-1. `data/samples/`의 `.md`, `.html`, `.pptx` 파일을 한 카테고리에 모두 넣고 통합 질문을 던져 보자.
+1. `data/samples/`의 `.md`, `.html`, `.pptx` 파일을 한 카테고리에 모두
+   넣고 통합 질문을 던져 보자.
 
 ## 문제 해결
 
-| 증상 | 조치 |
-| --- | --- |
-| `.ppt` 파일이 열리지 않음 | 구형 바이너리 포맷이므로 PowerPoint에서 `.pptx`로 다시 저장 후 업로드 |
+- **`.ppt` 파일이 열리지 않음**: 구형 바이너리 포맷이므로
+  PowerPoint에서 `.pptx`로 다시 저장 후 업로드
+
+[r1]: 43_다중포맷_문서파싱_기초.md
