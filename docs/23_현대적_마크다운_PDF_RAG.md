@@ -1,0 +1,53 @@
+# 23. 현대적 마크다운 PDF RAG
+
+실습 파일: `23_modern_pdf_rag.py`, 사용 자료: `전자정부웹사이트UIUX가이드라인.pdf`
+
+## 앞 단계에서 이어받는 것
+
+[22. 기본 PDF RAG](22_기본_PDF_RAG.md)에서는 PDF를 일반 텍스트로만 추출해 제목과 표 구조가 흩어지는 한계가 있었습니다. 이제 `PyMuPDF 2.x`의 마크다운 변환과 헤더 기반 청킹으로 검색 품질을 높입니다.
+
+## 학습 목표
+
+- `doc.to_markdown()`으로 PDF의 제목(`#`, `##`)·목록·표 구조를 보존한다.
+- `MarkdownHeaderTextSplitter`로 장/절 메타데이터를 유지한 채 `./chroma_db_modern`에 저장한다.
+
+## 사전 준비
+
+- `.env` 설정 (또는 로컬 Ollama 실행)
+
+## 개념 설명
+
+```text
+PDF ─▶ PyMuPDF 2.x (to_markdown) ─▶ 마크다운 헤더 분할(#, ##, ###) ─▶ Chroma(./chroma_db_modern)
+```
+
+- **구조 인식 청킹**: 글자 수로만 자르지 않고 마크다운 제목 경계(`#`, `##`)를 기준으로 나누어 문맥과 출처 계층을 함께 보존합니다.
+
+## 단계별 실습
+
+```bash
+uv run python 23_modern_pdf_rag.py
+```
+
+| 확인 | 방법 |
+| --- | --- |
+| 마크다운 저장 | `./chroma_db_modern` 생성 확인 |
+| 품질 비교 | 22단계와 같은 질문을 던졌을 때 문맥 정리 품질 비교 |
+
+## 이번 단계의 한계 → 다음 단계
+
+| 겪는 한계 | 다음 해결 |
+| --- | --- |
+| CLI 터미널에서만 실행되어 일반 사용자가 쓰기 어려움 | 브라우저 기반 Streamlit 웹 채팅 UI 기초 학습 |
+
+**다음 교안:** [31. Streamlit 웹 UI 기초](31_Streamlit_웹UI_기초.md)
+
+## 확인 문제와 응용 과제
+
+1. `rag_helpers/rag_utils.py`의 `split_markdown_with_headers`가 어떤 메타데이터를 남기는지 확인해 보자.
+
+## 문제 해결
+
+| 증상 | 조치 |
+| --- | --- |
+| `to_markdown` 관련 오류 | `pyproject.toml`의 `pymupdf>=2.0` 버전이 설치되어 있는지 `uv sync`로 확인 |
