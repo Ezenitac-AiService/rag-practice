@@ -61,7 +61,9 @@ Language usage MUST remain strictly separated by artifact role as defined in the
 `Language & Documentation Standards` section below. Lab code syntax and identifiers MUST default to
 English, paired with beginner-friendly Korean comments that explain *why* each step exists and *what*
 key operations do. Domain datasets, sample queries, and learner-facing RAG prompts or outputs MAY
-use Korean when appropriate for the exercise.
+use Korean when appropriate for the exercise. All learner-facing Markdown (`README.md`, `docs/*.md`)
+MUST render cleanly under GitHub Flavored Markdown (GFM / CommonMark) without broken fences or
+exposed emphasis delimiters.
 
 ## Language & Documentation Standards
 
@@ -73,6 +75,25 @@ use Korean when appropriate for the exercise.
 | Lab & test code comments | Korean | Specific, friendly, non-major-accessible explanations |
 | Reasoning, specs, plans, docs | English | Concise, declarative, BCP 14-compliant prose |
 
+### GitHub Flavored Markdown (GFM) & Korean Rendering Rules
+
+GitHub renders Markdown using CommonMark-compliant GFM rules, which strictly enforce indentation
+and flanking delimiter boundaries. Every Korean Markdown document (`README.md`, `docs/*.md`) MUST
+comply with the following rules:
+
+1. **List-Scoped Code Fence Indentation**: Fenced code blocks (` ``` `) inside list items MUST
+   maintain the list's continuation indentation on every line or be placed at top level (0-space
+   indentation). Unindented lines inside a list-scoped fence close the list early and cause the
+   closing fence to open a new top-level code block, swallowing subsequent prose.
+2. **No Nested or Multi-Asterisk Emphasis (`*{3,}`)**: Emphasis markers MUST NOT nest or use
+   three or more consecutive asterisks (`***`, `****`), which break under CommonMark's flanking and
+   multiple-of-3 delimiter rules. Use single-level `**...**`.
+3. **Punctuation + `**` + Korean Particle Boundaries**: Under CommonMark right-flanking rules,
+   a closing `**` preceded by punctuation (`)`, `"`, `'`, `` ` ``, `.`, `%`, etc.) and
+   immediately followed by a Korean particle or word character fails to close and renders literal
+   `**`. Authors MUST use GFM-safe `<strong>...</strong>` HTML tags (or restructure the sentence
+   so punctuation does not sit between `**` and a Korean particle).
+
 ## Development Workflow & Quality Gates
 
 1. **Research Gate**: Gather and cite official documentation, guides, exemplary examples, or trends
@@ -83,7 +104,10 @@ use Korean when appropriate for the exercise.
 3. **Pedagogical Review Gate**: Verify English code identifiers, plain-Korean beginner comments,
    inline term explanations, and the absence of mocks, hardcoding, or test-bypass workarounds in
    lab code.
-4. **Commit Gate**: Author Git commit messages in specific, detailed, and friendly Korean.
+4. **Markdown GFM Gate**: Verify via automated lint/tests that `README.md` and `docs/*.md` contain
+   0 unclosed or mis-indented fenced code blocks, 0 `*{3,}` multi-asterisk sequences, and 0
+   `punctuation + ** + word` flanking delimiter failures before committing or pushing.
+5. **Commit Gate**: Author Git commit messages in specific, detailed, and friendly Korean.
 
 ## Governance
 
@@ -99,7 +123,7 @@ plans, tasks, and code reviews MUST verify compliance with these principles.
   - `MINOR`: Addition of new principles/sections or material expansion of governance rules.
   - `PATCH`: Clarifications, wording improvements, or non-semantic refinements.
 - **Compliance Review**: Every specification, implementation plan, and pull request MUST confirm
-  adherence to pedagogical clarity, research-backed decisions, authentic execution, TDD gates, and
-  language standards.
+  adherence to pedagogical clarity, research-backed decisions, authentic execution, TDD gates,
+  GFM Korean Markdown rendering standards, and language standards.
 
-**Version**: 1.1.3 | **Ratified**: 2026-12-01 | **Last Amended**: 2026-12-01
+**Version**: 1.2.0 | **Ratified**: 2026-12-01 | **Last Amended**: 2026-12-02

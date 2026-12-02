@@ -21,10 +21,10 @@
   ```bash
   uv init 27_RAG --python 3.12
   cd 27_RAG
-uv add python-dotenv langchain-groq langchain-ollama \
-  langchain-community langchain-huggingface langchain-chroma \
-  sentence-transformers faiss-cpu pymupdf pandas openpyxl streamlit \
-  python-pptx beautifulsoup4 requests pillow supertonic
+  uv add python-dotenv langchain-groq langchain-ollama \
+    langchain-community langchain-huggingface langchain-chroma \
+    sentence-transformers faiss-cpu pymupdf pandas openpyxl streamlit \
+    python-pptx beautifulsoup4 requests pillow supertonic
   ```
   - *(선택) 테스트 도구*: `uv add --dev pytest`
 
@@ -84,79 +84,79 @@ ollama pull gemma4:e4b
 ## 3. 6대분류 · 24단계 학습 로드맵 (`11`~`64`)
 
 ### 10: RAG 핵심 기초
-- ****11**단계 (기초)** [교안](docs/11_환경설정과_LLM단독호출.md) —
+- **11단계 (기초)** [교안](docs/11_환경설정과_LLM단독호출.md) —
   ``11_settings_and_llm.py``
   실행: `uv run python 11_settings_and_llm.py`
-- ****12**단계 (기초)** [교안](docs/12_문서로딩과_청킹.md) —
+- **12단계 (기초)** [교안](docs/12_문서로딩과_청킹.md) —
   ``12_chunking.py``
   실행: `uv run python 12_chunking.py`
-- ****13**단계 (기초)** [교안](docs/13_임베딩_벡터변환.md) —
+- **13단계 (기초)** [교안](docs/13_임베딩_벡터변환.md) —
   ``13_embedding.py``
   실행: `uv run python 13_embedding.py`
-- ****14**단계 (기초)** [교안](docs/14_코사인유사도_계산.md) —
+- **14단계 (기초)** [교안](docs/14_코사인유사도_계산.md) —
   ``14_similarity.py``
   실행: `uv run python 14_similarity.py`
-- ****15**단계 (기초)** [교안](docs/15_FAISS_벡터DB.md) —
+- **15단계 (기초)** [교안](docs/15_FAISS_벡터DB.md) —
   ``15_vector_db.py``
   실행: `uv run python 15_vector_db.py`
 ### 20: 도메인 RAG
-- ****21**단계 (응용/모듈)** [교안](docs/21_엑셀표_RAG.md) —
+- **21단계 (응용/모듈)** [교안](docs/21_엑셀표_RAG.md) —
   ``21_tabular_rag.py``
   실행: `uv run python 21_tabular_rag.py`
-- ****22**단계 (응용/모듈)** [교안](docs/22_기본_PDF_RAG.md) —
+- **22단계 (응용/모듈)** [교안](docs/22_기본_PDF_RAG.md) —
   ``22_pdf_rag.py``
   실행: `uv run python 22_pdf_rag.py`
-- ****23**단계 (응용/모듈)** [교안][r2] — ``23_modern_pdf_rag.py``
+- **23단계 (응용/모듈)** [교안][r2] — ``23_modern_pdf_rag.py``
   실행: `uv run python 23_modern_pdf_rag.py`
 ### 30: 웹 챗봇 → RAG
-- ****31**단계 (기초(Base))** [교안][r3] — ``31_streamlit_ui_base.py``
+- **31단계 (기초(Base))** [교안][r3] — ``31_streamlit_ui_base.py``
   실행: `uv run streamlit run 31_streamlit_ui_base.py`
-- ****32**단계 (응용/모듈)** [교안][r4] — ``32_streamlit_chatbot.py``
+- **32단계 (응용/모듈)** [교안][r4] — ``32_streamlit_chatbot.py``
   실행: `uv run streamlit run 32_streamlit_chatbot.py`
-- ****33**단계 (응용/모듈)** [교안][r5] —
+- **33단계 (응용/모듈)** [교안][r5] —
   ``33_streamlit_rag_chatbot.py``
   실행: `uv run streamlit run 33_streamlit_rag_chatbot.py`
-- ****34**단계 (응용/모듈)** [교안](docs/34_세션_문서업로드_RAG.md) —
+- **34단계 (응용/모듈)** [교안](docs/34_세션_문서업로드_RAG.md) —
   ``34_web_doc_upload_rag.py``
   실행: `uv run streamlit run 34_web_doc_upload_rag.py`
 ### 40: 카테고리 & 다중 포맷
-- ****41**단계 (기초(Base))**
+- **41단계 (기초(Base))**
   [교안](docs/41_영구_카테고리_컬렉션_기초.md) —
   ``41_category_store_base.py``
   실행: `uv run python 41_category_store_base.py`
-- ****42**단계 (응용/모듈)** [교안](docs/42_카테고리_영구_RAG_챗봇.md)
+- **42단계 (응용/모듈)** [교안](docs/42_카테고리_영구_RAG_챗봇.md)
   — ``42_category_rag_chatbot.py``
   실행: `uv run streamlit run 42_category_rag_chatbot.py`
-- ****43**단계 (기초(Base))**
+- **43단계 (기초(Base))**
   [교안](docs/43_다중포맷_문서파싱_기초.md) —
   ``43_multiformat_parser_base.py``
   실행: `uv run python 43_multiformat_parser_base.py`
-- ****44**단계 (응용/모듈)** [교안][r6] —
+- **44단계 (응용/모듈)** [교안][r6] —
   ``44_multiformat_rag_chatbot.py``
   실행: `uv run streamlit run 44_multiformat_rag_chatbot.py`
 ### 50: 교차언어 & Vision
-- ****51**단계 (기초(Base))**
+- **51단계 (기초(Base))**
   [교안](docs/51_영문위키_교차언어_기초.md) — ``51_wine_wiki_base.py``
   실행: `uv run python 51_wine_wiki_base.py`
-- ****52**단계 (응용/모듈)** [교안][r7] — ``52_wine_wiki_rag.py``
+- **52단계 (응용/모듈)** [교안][r7] — ``52_wine_wiki_rag.py``
   실행: `uv run streamlit run 52_wine_wiki_rag.py`
-- ****53**단계 (기초(Base))** [교안](docs/53_멀티모달_Vision_기초.md)
+- **53단계 (기초(Base))** [교안](docs/53_멀티모달_Vision_기초.md)
   — ``53_vision_base.py``
   실행: `uv run python 53_vision_base.py`
-- ****54**단계 (응용/모듈)** [교안][r8] —
+- **54단계 (응용/모듈)** [교안][r8] —
   ``54_wine_sommelier_vision_rag.py``
   실행: `uv run streamlit run 54_wine_sommelier_vision_rag.py`
 ### 60: 로컬 TTS & 음성 AI
-- ****61**단계 (기초(Base))** [교안](docs/61_로컬_한국어_TTS_기초.md)
+- **61단계 (기초(Base))** [교안](docs/61_로컬_한국어_TTS_기초.md)
   — ``61_local_korean_tts_base.py``
   실행: `uv run python 61_local_korean_tts_base.py`
-- ****62**단계 (모듈화)** [교안](docs/62_로컬_한국어_TTS_모듈화.md) —
+- **62단계 (모듈화)** [교안](docs/62_로컬_한국어_TTS_모듈화.md) —
   ``62_local_korean_tts.py``
   실행: `uv run python 62_local_korean_tts.py`
-- ****63**단계 (응용/모듈)** [교안](docs/63_음성지원_기본_웹챗봇.md) —
+- **63단계 (응용/모듈)** [교안](docs/63_음성지원_기본_웹챗봇.md) —
   ``63_voice_chatbot.py``
   실행: `uv run streamlit run 63_voice_chatbot.py`
-- ****64**단계 (최종 통합)** [교안](docs/64_음성지원_통합_RAG_챗봇.md)
+- **64단계 (최종 통합)** [교안](docs/64_음성지원_통합_RAG_챗봇.md)
   — ``64_voice_rag_chatbot.py``
   실행: `uv run streamlit run 64_voice_rag_chatbot.py`
 

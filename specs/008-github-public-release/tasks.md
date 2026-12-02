@@ -34,3 +34,15 @@ description: "Task list for history sanitization, .env.example, and public GitHu
 - [x] T006 [US2] Verify `git rev-list --objects --all` contains 0 blobs >= 100 MB (`104,857,600` bytes) and check `git status` shows no unintended tracked secrets or large files
 - [x] T007 [US2] Run `uv run python -W error -m py_compile [1-6][0-9]_*.py` and `uv run pytest -v` (`49 passed`) after history rewrite
 - [x] T008 [US2] Create public GitHub repository `rag-practice` (`gh repo create rag-practice --public --source=. --remote=origin --push`) under `Ezenitac-AiService` and verify live repo URL and visibility
+
+---
+
+## Phase 3: Convergence - GitHub GFM Korean Markdown Rendering & Regression Gate
+
+**Goal**: Fix CommonMark/GFM Korean Markdown rendering defects in `README.md` and `docs/*.md`, add an automated offline lint test in `tests/`, verify all tests pass, and push `main` to `origin`.
+
+- [x] T009 [US3] Add `tests/test_markdown_gfm.py` verifying zero unclosed/mis-indented fenced code blocks, zero `*{3,}` multi-asterisks, and zero `punctuation + ** + word` flanking failures across `README.md` and `docs/*.md` (confirming initial Red failure on existing defects) per `FR-009` and `SC-005`
+- [x] T010 [US3] Fix `README.md` list-indented code fence (`L21`–`L28`) indentation so `uv add` lines stay inside the list fence, and replace all 24 `****XX**...**` roadmap markers (`L87`–`L159`) with `**XX단계 (...)**` per `FR-007` and `FR-008`
+- [x] T011 [P] [US3] Replace CommonMark right-flanking `punctuation + ** + Korean particle` patterns with GFM-safe `<strong>...</strong>` tags in `docs/11_환경설정과_LLM단독호출.md` (`L9`), `docs/13_임베딩_벡터변환.md` (`L9`), `docs/15_FAISS_벡터DB.md` (`L9`), and `docs/53_멀티모달_Vision_기초.md` (`L16`) per `FR-008`
+- [x] T012 [US3] Run `uv run python -W error -m py_compile [1-6][0-9]_*.py` and `uv run pytest -v` and confirm all tests pass (`49` existing + new Markdown GFM tests) per `FR-009`
+- [x] T013 [US3] Commit Markdown fixes and regression tests with a Korean commit message and push `main` to `origin` (`Ezenitac-AiService/rag-practice`) per `FR-009` and `SC-005`

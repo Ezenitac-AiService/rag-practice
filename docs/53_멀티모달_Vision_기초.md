@@ -12,8 +12,8 @@
 
 ## 학습 목표
 
-- `Pillow`로 이미지를 `<=1024px` JPEG로 줄여 Groq Vision의 **4MB
-  Base64 제한(`413` 오류)**을 방어한다.
+- `Pillow`로 이미지를 `<=1024px` JPEG로 줄여 Groq Vision의 <strong>4MB
+  Base64 제한(`413` 오류)</strong>을 방어한다.
 - `HumanMessage` 멀티모달 형식(`text` + `image_url`)으로 Groq
   Vision(`qwen/qwen3.8-27b`) → Ollama(`OLLAMA_MODEL`, 기본
   `gemma4:e4b`) 2-way 호출을 실행한다.
