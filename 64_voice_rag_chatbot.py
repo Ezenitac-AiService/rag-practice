@@ -18,6 +18,7 @@ from rag_helpers.llm_provider import (
 )
 from rag_helpers.rag_utils import (
     build_rag_prompt_template,
+    build_wine_pairing_prompt_template,
     format_docs_for_context,
 )
 from rag_helpers.tts_service import synthesize_korean_speech
@@ -329,10 +330,7 @@ if user_query := st.chat_input(f"[{app_mode}] 질문을 입력하세요..."):
                     st.warning(reply_text)
                 else:
                     docs = wine_retriever.invoke(search_query)
-                    prompt_tmpl = build_rag_prompt_template(
-                        "다음 영문 Wine Wiki 문맥을 근거로 한국어로 "
-                        "와인 페어링을 추천하세요"
-                    )
+                    prompt_tmpl = build_wine_pairing_prompt_template()
                     context_text = format_docs_for_context(docs)
                     msgs = prompt_tmpl.format_messages(
                         context=context_text,

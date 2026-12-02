@@ -1,9 +1,10 @@
 """English Wine Wiki collector and local snapshot helpers for Stages 14-15 and 18."""
 
+from dataclasses import dataclass
 from datetime import datetime, timezone
 import json
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 import requests
@@ -29,6 +30,19 @@ DEFAULT_WINE_TOPICS: list[str] = [
 ]
 
 
+CollectionMode = Literal["skip_existing", "changed_only", "overwrite"]
+
+
+@dataclass(frozen=True)
+class CollectionSummary:
+    """Result summary for explicit-count and incremental Wine Wiki collection."""
+
+    articles: list[dict[str, str]]
+    fetched_count: int
+    updated_count: int
+    skipped_count: int
+
+
 def build_wikipedia_query_params(titles: list[str]) -> dict[str, str]:
     """Build MediaWiki Action API parameters for plain-text article extracts."""
     return {
@@ -41,13 +55,73 @@ def build_wikipedia_query_params(titles: list[str]) -> dict[str, str]:
     }
 
 
+def build_wikipedia_revision_params(titles: list[str]) -> dict[str, str]:
+    """Build MediaWiki Action API parameters for batch revision id/timestamp checks."""
+    return {
+        "action": "query",
+        "format": "json",
+        "titles": "|".join(titles),
+        "prop": "revisions",
+        "rvprop": "ids|timestamp",
+        "redirects": "1",
+    }
+
+
+def fetch_wikipedia_revisions(
+    titles: list[str],
+    *,
+    timeout: int = 15,
+    _getter=None,
+) -> dict[str, dict[str, str]]:
+    """Fetch latest revision id and UTC timestamp for titles in one batch call."""
+    if not titles:
+        return {}
+    getter = _getter or requests.get
+    headers = {"User-Agent": WIKIPEDIA_USER_AGENT}
+    resp = getter(
+        WIKIPEDIA_API_URL,
+        headers=headers,
+        params=build_wikipedia_revision_params(titles),
+        timeout=timeout,
+    )
+    resp.raise_for_status()
+    payload: dict[str, Any] = resp.json()
+    query_data = payload.get("query", {})
+    alias_to_canonical: dict[str, str] = {}
+    for entry in query_data.get("normalized", []) + query_data.get("redirects", []):
+        alias_to_canonical[str(entry.get("from", ""))] = str(entry.get("to", ""))
+
+    revisions_by_title: dict[str, dict[str, str]] = {}
+    for page_info in query_data.get("pages", {}).values():
+        title = str(page_info.get("title", "")).strip()
+        revs = page_info.get("revisions") or []
+        if not title or not revs:
+            continue
+        latest = revs[0]
+        meta = {
+            "revid": str(latest.get("revid", "")).strip(),
+            "timestamp": str(latest.get("timestamp", "")).strip(),
+            "canonical_title": title,
+        }
+        revisions_by_title[title] = meta
+
+    # 요청한 원래 제목(리다이렉트 전 별칭)으로도 조회할 수 있게 매핑을 보완합니다.
+    for req_title in titles:
+        canonical = alias_to_canonical.get(req_title, req_title)
+        if canonical in revisions_by_title:
+            revisions_by_title.setdefault(req_title, revisions_by_title[canonical])
+    return revisions_by_title
+
+
 def fetch_wikipedia_articles(
     titles: list[str] | None = None,
     *,
+    limit: int | None = None,
     timeout: int = 15,
 ) -> list[dict[str, str]]:
     """Fetch plain-text extracts from en.wikipedia.org/w/api.php with compliant User-Agent."""
-    target_titles = titles or DEFAULT_WINE_TOPICS
+    target_titles = (titles or DEFAULT_WINE_TOPICS)[:limit]
+    rev_map = fetch_wikipedia_revisions(target_titles, timeout=timeout)
     headers = {"User-Agent": WIKIPEDIA_USER_AGENT}
     fetched_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     articles: list[dict[str, str]] = []
@@ -65,15 +139,98 @@ def fetch_wikipedia_articles(
             if not title or not extract:
                 continue
             slug = title.replace(" ", "_")
-            articles.append(
-                {
-                    "title": title,
-                    "url": f"https://en.wikipedia.org/wiki/{slug}",
-                    "extract": extract,
-                    "fetched_at": fetched_at,
-                }
-            )
+            rev_meta = rev_map.get(title) or rev_map.get(title_query) or {}
+            record: dict[str, str] = {
+                "title": title,
+                "url": f"https://en.wikipedia.org/wiki/{slug}",
+                "extract": extract,
+                "fetched_at": fetched_at,
+            }
+            if rev_meta.get("revid"):
+                record["revid"] = rev_meta["revid"]
+            articles.append(record)
     return articles
+
+
+def collect_wine_wiki_articles(
+    snapshot_path: str | Path,
+    *,
+    titles: list[str] | None = None,
+    limit: int | None = None,
+    mode: CollectionMode = "skip_existing",
+    timeout: int = 15,
+    _article_fetcher=None,
+    _revision_fetcher=None,
+) -> CollectionSummary:
+    """Collect Wine Wiki articles with explicit count, incremental skip, or revision-change checks."""
+    snap_path = Path(snapshot_path)
+    existing_articles = load_wine_wiki_snapshot(snap_path) if snap_path.exists() else []
+    by_key: dict[str, dict[str, str]] = {
+        a["title"].strip().casefold(): dict(a)
+        for a in existing_articles
+        if a.get("title")
+    }
+    target_titles = (titles or DEFAULT_WINE_TOPICS)[:limit]
+    article_fetcher = _article_fetcher or fetch_wikipedia_articles
+    revision_fetcher = _revision_fetcher or fetch_wikipedia_revisions
+
+    to_fetch: list[str] = []
+    skipped = 0
+    if mode == "overwrite":
+        to_fetch = list(target_titles)
+    elif mode == "skip_existing":
+        for t in target_titles:
+            if t.strip().casefold() in by_key:
+                skipped += 1
+            else:
+                to_fetch.append(t)
+    elif mode == "changed_only":
+        rev_map = revision_fetcher(target_titles, timeout=timeout)
+        for t in target_titles:
+            existing = by_key.get(t.strip().casefold())
+            if existing is None:
+                to_fetch.append(t)
+                continue
+            remote = rev_map.get(t) or rev_map.get(existing.get("title", ""))
+            if not remote:
+                skipped += 1
+                continue
+            local_revid = str(existing.get("revid", "")).strip()
+            remote_revid = str(remote.get("revid", "")).strip()
+            remote_ts = str(remote.get("timestamp", "")).strip()
+            local_ts = str(existing.get("fetched_at", "")).strip()
+            is_changed = (
+                (local_revid != remote_revid)
+                if (local_revid and remote_revid)
+                else (bool(remote_ts) and remote_ts > local_ts)
+            )
+            if is_changed:
+                to_fetch.append(t)
+            else:
+                skipped += 1
+    else:
+        raise ValueError(f"지원하지 않는 수집 모드입니다: {mode}")
+
+    fetched_items = article_fetcher(to_fetch, timeout=timeout) if to_fetch else []
+    fetched_count = 0
+    updated_count = 0
+    for item in fetched_items:
+        key = item["title"].strip().casefold()
+        if key in by_key:
+            updated_count += 1
+        else:
+            fetched_count += 1
+        by_key[key] = item
+
+    merged = list(by_key.values())
+    if fetched_items or not snap_path.exists():
+        save_wine_wiki_snapshot(merged, snap_path)
+    return CollectionSummary(
+        articles=merged,
+        fetched_count=fetched_count,
+        updated_count=updated_count,
+        skipped_count=skipped,
+    )
 
 
 def save_wine_wiki_snapshot(articles: list[dict[str, str]], output_path: str | Path) -> Path:

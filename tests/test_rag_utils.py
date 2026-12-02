@@ -74,3 +74,13 @@ def test_build_rag_prompt_template_includes_grounding_instruction() -> None:
     rendered = prompt.format(context="아반떼 가격은 2200만원입니다.", question="화성 탐사선 가격은?")
     assert "모른다" in rendered or "없" in rendered
     assert "화성 탐사선 가격은?" in rendered
+
+
+def test_build_wine_pairing_prompt_template_allows_culinary_reasoning():
+    """Wine pairing prompt must apply retrieved pairing principles without refusing dishes."""
+    from rag_helpers.rag_utils import build_wine_pairing_prompt_template
+
+    prompt = build_wine_pairing_prompt_template()
+    rendered = prompt.format(context="Champagne pairs well with fried food.", question="파전과 가격")
+    assert "페어링" in rendered or "원칙" in rendered
+    assert "주어진 문서에서 해당 정보를 찾을 수 없어 모른다" not in rendered

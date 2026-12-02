@@ -15,7 +15,7 @@ from rag_helpers.llm_provider import (
     invoke_with_fallback,
 )
 from rag_helpers.rag_utils import (
-    build_rag_prompt_template,
+    build_wine_pairing_prompt_template,
     format_docs_for_context,
 )
 from rag_helpers.wine_wiki import (
@@ -141,10 +141,7 @@ with st.expander(
     )
 
 retriever = load_wine_retriever()
-prompt_template = build_rag_prompt_template(
-    "다음 영문 Wine Wiki 문맥을 근거로 분석된 음식에 어울리는 와인과 "
-    "페어링 이유를 한국어로 추천하세요"
-)
+prompt_template = build_wine_pairing_prompt_template()
 
 if "messages_stage15" not in st.session_state:
     st.session_state.messages_stage15 = []

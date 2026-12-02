@@ -96,3 +96,21 @@ def build_rag_prompt_template(domain_hint: str = "주어진 문맥(Context)") ->
 
 답변:"""
     return ChatPromptTemplate.from_template(template)
+
+
+def build_wine_pairing_prompt_template() -> ChatPromptTemplate:
+    """Create a Korean sommelier RAG prompt that applies retrieved pairing principles."""
+    # 영문 위키에는 한국 음식(예: 파전, 봉골레 스파게티) 이름이 직접 없을 수 있으므로,
+    # 검색된 와인의 산미·탄산·바디감·음식 페어링 원칙을 바탕으로 추천하고
+    # 가격 등 문맥에 없는 항목만 별도로 "문서에 정보 없음"으로 구분해 안내하도록 지시합니다.
+    template = """당신은 영문 Wine Wiki 문맥을 근거로 추천하는 친절한 한국어 AI 와인 소믈리에입니다.
+아래 문맥에 질문한 구체적 요리 이름(예: 한식)이 직접 적혀 있지 않더라도, 문맥에 나온 와인 특성(산미, 탄산, 탄닌, 바디감, 해산물/튀김/육류 페어링 원칙)을 응용해 가장 잘 어울리는 와인을 추천하고 근거를 설명하세요.
+단, 문맥에 없는 와인 품종을 지어내지 말고, 사용자가 물은 세부 속성(예: 구체적 판매 가격)이 문맥에 없다면 그 부분만 "참고 문서에는 가격 정보가 없습니다"처럼 솔직히 구분해 안내하세요.
+
+문맥:
+{context}
+
+질문: {question}
+
+답변:"""
+    return ChatPromptTemplate.from_template(template)

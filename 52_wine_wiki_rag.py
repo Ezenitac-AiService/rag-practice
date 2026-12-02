@@ -10,14 +10,14 @@ from langchain_huggingface import HuggingFaceEmbeddings
 
 from rag_helpers.llm_provider import invoke_with_fallback
 from rag_helpers.rag_utils import (
-    build_rag_prompt_template,
+    build_wine_pairing_prompt_template,
     format_docs_for_context,
 )
 from rag_helpers.wine_wiki import (
+    DEFAULT_WINE_TOPICS,
     articles_to_documents,
-    fetch_wikipedia_articles,
+    collect_wine_wiki_articles,
     load_wine_wiki_snapshot,
-    save_wine_wiki_snapshot,
 )
 
 # ====================================================================
@@ -85,6 +85,31 @@ def load_wine_retriever():
     return vectorstore.as_retriever(search_kwargs={"k": 4})
 
 
+def refresh_wine_chroma(articles: list[dict[str, str]]) -> None:
+    """Replace vectors in ./chroma_db_wine without rmtree locks."""
+    embeddings = HuggingFaceEmbeddings(
+        model_name="BAAI/bge-m3",
+        model_kwargs={"device": "cpu"},
+        encode_kwargs={"normalize_embeddings": True},
+    )
+    docs = articles_to_documents(
+        articles,
+        chunk_size=700,
+        chunk_overlap=50,
+    )
+    vs = Chroma(
+        collection_name=WINE_COLLECTION,
+        embedding_function=embeddings,
+        persist_directory=CHROMA_WINE_DIR,
+    )
+    existing_ids = vs.get().get("ids", [])
+    if existing_ids:
+        vs.delete(ids=existing_ids)
+    if docs:
+        vs.add_documents(docs)
+    load_wine_retriever.clear()
+
+
 st.set_page_config(
     page_title="52단계: Wine Wiki 교차언어 RAG",
     page_icon="🍷",
@@ -108,17 +133,48 @@ with st.expander(
 
 with st.sidebar:
     st.subheader("Wine Wiki 데이터 관리")
-    st.caption(f"로컬 스냅샷: `{WINE_SNAPSHOT_PATH}`")
-    if st.button("Wikipedia API에서 최신 문서 다시 수집"):
+    saved_count = (
+        len(load_wine_wiki_snapshot(WINE_SNAPSHOT_PATH))
+        if os.path.exists(WINE_SNAPSHOT_PATH)
+        else 0
+    )
+    st.caption(f"현재 저장: {saved_count}건 (`{WINE_SNAPSHOT_PATH}`)")
+    collect_limit = st.slider(
+        "수집할 주제 수",
+        min_value=1,
+        max_value=len(DEFAULT_WINE_TOPICS),
+        value=len(DEFAULT_WINE_TOPICS),
+    )
+    mode_labels = {
+        "기존 건너뛰기": "skip_existing",
+        "변경된 문서만 재수집": "changed_only",
+        "전체 재수집": "overwrite",
+    }
+    mode_choice = st.radio(
+        "수집 방식",
+        list(mode_labels.keys()),
+        index=0,
+    )
+    if st.button("Wikipedia 문서 수집 실행", width="stretch"):
         try:
             with st.spinner(
-                "영문 Wikipedia API에서 와인 문서를 수집 중입니다..."
+                "영문 Wikipedia 문서를 확인·수집 중입니다..."
             ):
-                articles = fetch_wikipedia_articles()
-                save_wine_wiki_snapshot(articles, WINE_SNAPSHOT_PATH)
+                summary = collect_wine_wiki_articles(
+                    WINE_SNAPSHOT_PATH,
+                    limit=collect_limit,
+                    mode=mode_labels[mode_choice],
+                )
+                changed = (
+                    summary.fetched_count + summary.updated_count
+                )
+                if changed > 0:
+                    refresh_wine_chroma(summary.articles)
             st.success(
-                f"{len(articles)}개 영문 와인 문서를 새로 "
-                f"저장했습니다."
+                f"신규 {summary.fetched_count}건 · "
+                f"갱신 {summary.updated_count}건 · "
+                f"건너뜀 {summary.skipped_count}건 "
+                f"(총 {len(summary.articles)}건)"
             )
         except Exception as exc:
             st.warning(
@@ -126,10 +182,7 @@ with st.sidebar:
             )
 
 retriever = load_wine_retriever()
-prompt_template = build_rag_prompt_template(
-    "다음 영문 Wikipedia 와인 지식 문맥을 바탕으로 한국어로 친절하게 "
-    "답변하세요"
-)
+prompt_template = build_wine_pairing_prompt_template()
 
 if "messages_stage14" not in st.session_state:
     st.session_state.messages_stage14 = []

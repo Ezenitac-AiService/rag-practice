@@ -5,6 +5,8 @@ from rag_helpers.wine_wiki import (
     WIKIPEDIA_USER_AGENT,
     articles_to_documents,
     build_wikipedia_query_params,
+    build_wikipedia_revision_params,
+    collect_wine_wiki_articles,
     load_wine_wiki_snapshot,
     save_wine_wiki_snapshot,
 )
@@ -47,3 +49,114 @@ def test_snapshot_roundtrip_and_document_conversion(tmp_path):
     assert "grilled steak" in docs[0].page_content
     assert docs[0].metadata["source"] == "Cabernet Sauvignon"
     assert docs[0].metadata["url"] == "https://en.wikipedia.org/wiki/Cabernet_Sauvignon"
+
+
+def test_build_wikipedia_revision_params():
+    """Revision metadata params must request ids and timestamp in batch."""
+    params = build_wikipedia_revision_params(["Cabernet Sauvignon", "Merlot"])
+    assert params["action"] == "query"
+    assert params["prop"] == "revisions"
+    assert params["rvprop"] == "ids|timestamp"
+    assert "Cabernet Sauvignon|Merlot" in params["titles"]
+
+
+def test_collect_wine_wiki_skip_existing_and_limit(tmp_path):
+    """skip_existing skips cached titles and respects limit without extra fetches."""
+    snap = tmp_path / "wine.json"
+    save_wine_wiki_snapshot(
+        [
+            {
+                "title": "Wine and food matching",
+                "url": "https://en.wikipedia.org/wiki/Wine_and_food_matching",
+                "extract": "Existing text",
+                "fetched_at": "2026-12-01T00:00:00Z",
+            }
+        ],
+        snap,
+    )
+    fetched_calls = []
+
+    def fake_fetcher(titles, **_kwargs):
+        fetched_calls.append(list(titles))
+        return [
+            {
+                "title": t,
+                "url": f"https://en.wikipedia.org/wiki/{t.replace(' ', '_')}",
+                "extract": f"Extract for {t}",
+                "fetched_at": "2026-12-02T00:00:00Z",
+                "revid": "200",
+            }
+            for t in titles
+        ]
+
+    summary = collect_wine_wiki_articles(
+        snap,
+        titles=["Wine and food matching", "Cabernet Sauvignon", "Merlot"],
+        limit=2,
+        mode="skip_existing",
+        _article_fetcher=fake_fetcher,
+    )
+    assert fetched_calls == [["Cabernet Sauvignon"]]
+    assert summary.fetched_count == 1
+    assert summary.skipped_count == 1
+    assert summary.updated_count == 0
+    assert len(summary.articles) == 2
+
+
+def test_collect_wine_wiki_changed_only_detects_updates(tmp_path):
+    """changed_only re-fetches only titles whose revid or timestamp is newer."""
+    snap = tmp_path / "wine.json"
+    save_wine_wiki_snapshot(
+        [
+            {
+                "title": "Cabernet Sauvignon",
+                "url": "https://en.wikipedia.org/wiki/Cabernet_Sauvignon",
+                "extract": "Old extract",
+                "fetched_at": "2026-12-01T00:00:00Z",
+                "revid": "100",
+            },
+            {
+                "title": "Merlot",
+                "url": "https://en.wikipedia.org/wiki/Merlot",
+                "extract": "Unchanged extract",
+                "fetched_at": "2026-12-01T00:00:00Z",
+            },
+        ],
+        snap,
+    )
+    fetched_calls = []
+
+    def fake_revisions(_titles, **_kwargs):
+        return {
+            "Cabernet Sauvignon": {"revid": "101", "timestamp": "2026-12-02T00:00:00Z"},
+            "Merlot": {"revid": "55", "timestamp": "2026-11-30T00:00:00Z"},
+        }
+
+    def fake_fetcher(titles, **_kwargs):
+        fetched_calls.append(list(titles))
+        return [
+            {
+                "title": t,
+                "url": f"https://en.wikipedia.org/wiki/{t.replace(' ', '_')}",
+                "extract": "Updated extract",
+                "fetched_at": "2026-12-02T01:00:00Z",
+                "revid": "101",
+            }
+            for t in titles
+        ]
+
+    summary = collect_wine_wiki_articles(
+        snap,
+        titles=["Cabernet Sauvignon", "Merlot"],
+        limit=2,
+        mode="changed_only",
+        _revision_fetcher=fake_revisions,
+        _article_fetcher=fake_fetcher,
+    )
+    assert fetched_calls == [["Cabernet Sauvignon"]]
+    assert summary.updated_count == 1
+    assert summary.skipped_count == 1
+    assert summary.fetched_count == 0
+    by_title = {a["title"]: a for a in summary.articles}
+    assert by_title["Cabernet Sauvignon"]["extract"] == "Updated extract"
+    assert by_title["Merlot"]["extract"] == "Unchanged extract"
