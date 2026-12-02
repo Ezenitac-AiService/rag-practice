@@ -12,6 +12,7 @@ wheels/
 # Secrets and local environment
 .env
 .env.*
+!.env.example
 
 # Test and runtime caches
 .pytest_cache/
@@ -24,3 +25,7 @@ chroma_db_categories/
 chroma_db_category_base/
 chroma_db_wine/
 outputs/
+
+# Local symlinked skills pointing into .venv
+.agents/skills/developing-with-streamlit
+.claude/skills/developing-with-streamlit
