@@ -9,9 +9,25 @@
 ## 1. 사전 준비 (환경 설정)
 
 ### 1) 파이썬 패키지 설치 (`uv` 사용)
-```bash
-uv sync
-```
+- **이미 `pyproject.toml`이 있는 저장소를 클론한 경우**:
+  ```bash
+  uv sync
+  ```
+- **빈 폴더부터 직접 프로젝트를 초기화해 설치하는 경우**:
+  ```bash
+  # 1) 프로젝트 초기화 (Python 3.12 고정)
+  uv init 27_RAG --python 3.12
+  cd 27_RAG
+
+  # 2) 전체 실습(1~18단계) 패키지 일괄 설치
+  uv add python-dotenv langchain-groq langchain-ollama langchain-community langchain-huggingface langchain-chroma sentence-transformers faiss-cpu pymupdf pandas openpyxl streamlit python-pptx beautifulsoup4 requests pillow supertonic
+  ```
+  - *(선택) 단계별로 나눠 설치하려면*
+    - **1~5단계**: `uv add python-dotenv langchain-groq langchain-ollama langchain-community langchain-huggingface langchain-chroma sentence-transformers`
+    - **6~8단계**: `uv add faiss-cpu pymupdf pandas openpyxl`
+    - **9~15단계**: `uv add streamlit python-pptx beautifulsoup4 requests pillow`
+    - **16~18단계**: `uv add supertonic`
+    - **테스트 도구**: `uv add --dev pytest`
 
 ### 2) 2-way LLM 설정 (클라우드 Groq + 로컬 Ollama 자동 폴백)
 1단계·6단계·7단계·8단계는 **클라우드 Groq API를 우선 사용**하고, API 키가 없거나 **Groq 무료 등급 한도(분당/일일 요청·토큰 제한, HTTP 429)**를 초과하면 **로컬 Ollama(`gemma4:e4b`)로 자동 전환**됩니다.
@@ -49,7 +65,8 @@ uv sync
 | **13단계** | `13_multiformat_rag_chatbot.py` | **다중 문서 형식 RAG**: `.txt`, `.md`, `.html`, `.pdf`, `.pptx`, `.xlsx` 통합 파싱 (`.ppt` 안내) | 필요 (2-way 공용 모듈) | `uv run streamlit run 13_multiformat_rag_chatbot.py` |
 | **14단계** | `14_wine_wiki_rag.py` | **Wine Wiki 교차언어 RAG**: 영문 Wikipedia 와인 문서 수집·로컬 스냅샷 + 한→영 검색 | 필요 (2-way 공용 모듈) | `uv run streamlit run 14_wine_wiki_rag.py` |
 | **15단계** | `15_wine_sommelier_vision_rag.py` | **음식 사진 와인 소믈리에**: 2-way Vision(`qwen/qwen3.8-27b` / `gemma4:e4b`) + 비음식 거절 | 필요 (2-way Vision/LLM) | `uv run streamlit run 15_wine_sommelier_vision_rag.py` |
-| **16단계** | `16_local_korean_tts.py` | **로컬 한국어 TTS 기초**: `Supertonic` ONNX CPU 음성 합성 및 `.wav` 저장 | 불필요 (로컬 CPU) | `uv run python 16_local_korean_tts.py` |
+| **16a단계** | `16a_local_korean_tts_base.py` | **로컬 한국어 TTS 기초 (Base)**: 단일 파일 최소 구조(`input` 문장 → `.wav` 저장) | 불필요 (로컬 CPU) | `uv run python 16a_local_korean_tts_base.py` |
+| **16b단계** | `16b_local_korean_tts.py` | **로컬 한국어 TTS 모듈화**: `tts_service` 전처리·캐싱·예외 처리·RTF 측정 | 불필요 (로컬 CPU) | `uv run python 16b_local_korean_tts.py` |
 | **17단계** | `17_voice_chatbot.py` | **음성 지원 기본 웹 챗봇**: 자동 음성 토글(기본 ON) + 인라인 오디오 플레이어 | 필요 (2-way + 로컬 TTS) | `uv run streamlit run 17_voice_chatbot.py` |
 | **18단계** | `18_voice_rag_chatbot.py` | **최종 통합 음성 RAG**: 카테고리 문서 RAG / 와인 소믈리에 모드 전환 + 음성 합성 | 필요 (2-way + 로컬 TTS) | `uv run streamlit run 18_voice_rag_chatbot.py` |
 

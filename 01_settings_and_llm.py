@@ -9,6 +9,13 @@ from langchain_ollama import ChatOllama
 # [1단계] 환경 설정 확인 및 LLM(거대 언어 모델) 단독 호출 체험
 # - 이 파일에서는 2-way LLM 연결(Groq 클라우드 우선 -> Ollama 로컬 폴백)의
 #   동작 원리를 직접 눈으로 확인할 수 있도록 코드 내부에 그대로 작성했습니다.
+#
+# [최초 1회 패키지 설치 방법 (uv)]
+# - 새 폴더에서 처음 시작할 때:
+#     uv init --python 3.12
+#     uv add python-dotenv langchain-groq langchain-ollama langchain-community langchain-huggingface langchain-chroma sentence-transformers faiss-cpu pymupdf pandas openpyxl streamlit python-pptx beautifulsoup4 requests pillow supertonic
+# - 이미 pyproject.toml이 있는 저장소를 클론했을 때:
+#     uv sync
 # ==============================================================================
 print("=" * 60)
 print("[이전 단계] 파이썬 기초 문법과 uv 가상환경 준비 완료")
