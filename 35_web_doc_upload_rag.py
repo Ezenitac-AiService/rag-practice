@@ -14,11 +14,13 @@ from rag_helpers.rag_utils import (
 )
 
 # ====================================================================
-# [34단계] 웹 문서 업로드 RAG 챗봇 (세션 격리형)
+# [35단계] 웹 문서 업로드 RAG 챗봇 (세션 격리형)
 # - 기본 챗봇 구조는 32_streamlit_chatbot.py, @st.cache_resource·
-#   사이드바·RAG 검색 흐름은 33_streamlit_rag_chatbot.py 참고.
-# - 이번 단계에서는 브라우저에서 문서를 직접 업로드해 바이트(bytes)로
-#   수신하고, 세션 전용 임시 FAISS에 색인하는 새 개념에 집중합니다.
+#   사이드바·RAG 검색 흐름은 33_streamlit_rag_chatbot.py,
+#   st.file_uploader 바이트 수신 기초는 34_streamlit_file_upload_base.py
+#   참고.
+# - 이번 단계에서는 업로드한 문서 바이트를 세션 전용 임시 FAISS에
+#   색인해 바로 질의하는 흐름을 완성합니다.
 # ====================================================================
 dotenv.load_dotenv(".env")
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "").strip()
@@ -46,21 +48,21 @@ def load_embeddings():
 
 
 st.set_page_config(
-    page_title="34단계: 세션 문서 업로드 RAG",
+    page_title="35단계: 세션 문서 업로드 RAG",
     page_icon="📤",
     layout="centered",
     initial_sidebar_state="auto",
 )
-st.title("📤 34단계: 웹 문서 업로드 RAG 챗봇 (세션 격리)")
+st.title("📤 35단계: 웹 문서 업로드 RAG 챗봇 (세션 격리)")
 
 with st.expander(
     "단계 안내 ([이전 단계] → [이번 단계] → [다음 단계])",
     expanded=False,
 ):
     st.markdown(
-        "- **[이전 단계]** 33단계: 고정된 PDF 벡터 저장소 기반 웹 "
-        "RAG 챗봇을 구현했음\n"
-        "- **[이번 단계]** 34단계: 브라우저에서 문서를 업로드해 현재 "
+        "- **[이전 단계]** 34단계: `st.file_uploader`로 파일을 받아 "
+        "서버 폴더에 저장·확인하는 기초를 실습했음\n"
+        "- **[이번 단계]** 35단계: 브라우저에서 문서를 업로드해 현재 "
         "세션 전용 FAISS에 색인하고 질의\n"
         "- **[다음 단계]** 41단계: 새로고침 후에도 유지되는 영구 "
         "카테고리/컬렉션별 문서 관리로 업그레이드"

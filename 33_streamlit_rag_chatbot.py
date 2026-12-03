@@ -31,6 +31,7 @@ from rag_helpers.rag_utils import (
 # - 이번 단계에서는 리소스 캐싱(@st.cache_resource), 벡터 검색기
 #   연결, 사이드바 초기화(st.rerun), 출처 표기, RAG Triad 자가 평가
 #   패널 등 새로 등장한 기능을 집중적으로 익힙니다.
+#   (마크다운 PDF 변환·Chroma 원리는 23~24단계 참고)
 # ====================================================================
 dotenv.load_dotenv(".env")
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "").strip()
@@ -70,7 +71,7 @@ def load_retriever():
         model_kwargs={"device": "cpu"},
         encode_kwargs={"normalize_embeddings": True},
     )
-    # 23_modern_pdf_rag.py에서 만든 Chroma 폴더가 이미 있으면 바로 불러오고,
+    # 24_modern_pdf_rag.py에서 만든 Chroma 폴더가 이미 있으면 바로 불러오고,
     # 없으면 PDF를 읽어 처음 한 번만 벡터 저장소를 새로 생성합니다.
     if os.path.exists(CHROMA_MODERN_DIR):
         vectorstore = Chroma(

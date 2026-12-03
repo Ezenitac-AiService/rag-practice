@@ -13,7 +13,8 @@ STREAMLIT_LABS = [
     ("31_streamlit_ui_base.py", "31단계"),
     ("32_streamlit_chatbot.py", "32단계"),
     ("33_streamlit_rag_chatbot.py", "33단계"),
-    ("34_web_doc_upload_rag.py", "34단계"),
+    ("34_streamlit_file_upload_base.py", "34단계"),
+    ("35_web_doc_upload_rag.py", "35단계"),
     ("42_category_rag_chatbot.py", "42단계"),
     ("44_multiformat_rag_chatbot.py", "44단계"),
     ("52_wine_wiki_rag.py", "52단계"),
@@ -134,8 +135,50 @@ def test_step_41_and_43_cli_outputs_match_lesson_topics() -> None:
         assert marker in p43.stdout, f"43단계 출력에 {marker}가 누락되었습니다."
 
 
-def test_step_23_avoids_ocr_and_deprecated_loader_warnings() -> None:
-    """23단계 스크립트가 use_ocr=False를 사용하고 langchain_community 경고를 유발하지 않음을 확인한다."""
-    src = (ROOT_DIR / "23_modern_pdf_rag.py").read_text(encoding="utf-8")
-    assert "use_ocr=False" in src
-    assert "langchain_community" not in src
+def test_step_23_and_24_avoid_ocr_and_deprecated_loader_warnings() -> None:
+    """23단계(마크다운 기초)와 24단계(현대적 PDF RAG) 출력 및 경고 방지 옵션을 검증한다."""
+    p23 = subprocess.run(
+        [sys.executable, str(ROOT_DIR / "23_markdown_pdf_base.py")],
+        cwd=ROOT_DIR,
+        text=True,
+        capture_output=True,
+        timeout=60,
+        check=True,
+    )
+    assert "변환된 유효 페이지 수:" in p23.stdout
+    assert "생성된 구조 청크 수:" in p23.stdout
+    assert "샘플 청크 메타데이터:" in p23.stdout
+
+    src24 = (ROOT_DIR / "24_modern_pdf_rag.py").read_text(encoding="utf-8")
+    assert "use_ocr=False" in src24
+    assert "langchain_community" not in src24
+
+
+def test_step_34_file_upload_save_and_clear(tmp_path: Path) -> None:
+    """34단계 파일 업로드 기초 앱이 파일명 정제 저장·목록·초기화를 수행하고 AppTest가 동작한다."""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(
+        "stage34_upload", ROOT_DIR / "34_streamlit_file_upload_base.py"
+    )
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    saved = mod.save_uploaded_file(
+        "../../evil_path/hello.txt", b"hello upload", "text/plain", target_dir=tmp_path
+    )
+    assert saved.filename == "hello.txt"
+    assert saved.size_bytes == 12
+    assert (tmp_path / "hello.txt").read_bytes() == b"hello upload"
+    assert [p.name for p in mod.list_saved_files(tmp_path)] == ["hello.txt"]
+    assert mod.clear_upload_dir(tmp_path) == 1
+    assert mod.list_saved_files(tmp_path) == []
+
+    at = AppTest.from_file(
+        str(ROOT_DIR / "34_streamlit_file_upload_base.py"), default_timeout=30
+    ).run()
+    assert not at.exception
+    at.button(key="clear_uploads_btn").click().run()
+    assert not at.exception
+    assert any("비웠습니다" in s.value for s in at.success)

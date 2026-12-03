@@ -53,7 +53,7 @@ uv run streamlit run 33_streamlit_rag_chatbot.py
 - **코드에 고정된 PDF 1개만 검색할 수 있음**: 사용자가 브라우저에서
   직접 문서를 업로드해 질의
 
-**다음 교안:** [34. 세션 문서 업로드 RAG](34_세션_문서업로드_RAG.md)
+**다음 교안:** [34. Streamlit 파일 업로드 및 서버 저장 기초](34_Streamlit_파일업로드_저장기초.md)
 
 ## 확인 문제와 응용 과제
 
@@ -63,6 +63,6 @@ uv run streamlit run 33_streamlit_rag_chatbot.py
 ## 문제 해결
 
 - **`./chroma_db_modern`이 없음**: 최초 실행 시 자동 생성되거나
-  `23_modern_pdf_rag.py`를 먼저 실행
+  `24_modern_pdf_rag.py`를 먼저 실행
 
 [r1]: 32_Streamlit_기본_웹챗봇.md

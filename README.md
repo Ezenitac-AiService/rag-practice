@@ -106,8 +106,11 @@ ollama pull gemma4:e4b
 - **22단계 (응용/모듈)** [교안](docs/22_기본_PDF_RAG.md) —
   ``22_pdf_rag.py``
   실행: `uv run python 22_pdf_rag.py`
-- **23단계 (응용/모듈)** [교안][r2] — ``23_modern_pdf_rag.py``
-  실행: `uv run python 23_modern_pdf_rag.py`
+- **23단계 (기초(Base))** [교안](docs/23_마크다운_PDF_변환기초.md) —
+  ``23_markdown_pdf_base.py``
+  실행: `uv run python 23_markdown_pdf_base.py`
+- **24단계 (응용/모듈)** [교안][r2] — ``24_modern_pdf_rag.py``
+  실행: `uv run python 24_modern_pdf_rag.py`
 ### 30: 웹 챗봇 → RAG
 - **31단계 (기초(Base))** [교안][r3] — ``31_streamlit_ui_base.py``
   실행: `uv run streamlit run 31_streamlit_ui_base.py`
@@ -116,9 +119,13 @@ ollama pull gemma4:e4b
 - **33단계 (응용/모듈)** [교안][r5] —
   ``33_streamlit_rag_chatbot.py``
   실행: `uv run streamlit run 33_streamlit_rag_chatbot.py`
-- **34단계 (응용/모듈)** [교안](docs/34_세션_문서업로드_RAG.md) —
-  ``34_web_doc_upload_rag.py``
-  실행: `uv run streamlit run 34_web_doc_upload_rag.py`
+- **34단계 (기초(Base))**
+  [교안](docs/34_Streamlit_파일업로드_저장기초.md) —
+  ``34_streamlit_file_upload_base.py``
+  실행: `uv run streamlit run 34_streamlit_file_upload_base.py`
+- **35단계 (응용/모듈)** [교안](docs/35_세션_문서업로드_RAG.md) —
+  ``35_web_doc_upload_rag.py``
+  실행: `uv run streamlit run 35_web_doc_upload_rag.py`
 ### 40: 카테고리 & 다중 포맷
 - **41단계 (기초(Base))**
   [교안](docs/41_영구_카테고리_컬렉션_기초.md) —
@@ -185,7 +192,7 @@ ollama pull gemma4:e4b
   ```
 
 [r1]: docs/00_설치와_환경점검.md
-[r2]: docs/23_현대적_마크다운_PDF_RAG.md
+[r2]: docs/24_현대적_마크다운_PDF_RAG.md
 [r3]: docs/31_Streamlit_웹UI_기초.md
 [r4]: docs/32_Streamlit_기본_웹챗봇.md
 [r5]: docs/33_Streamlit_PDF_RAG_챗봇.md

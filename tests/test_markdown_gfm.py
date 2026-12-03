@@ -78,9 +78,9 @@ def _scan_markdown_file(path: Path) -> list[str]:
 
 
 def test_markdown_files_exist() -> None:
-    """README.md와 docs/*.md 26개 교안·운영 가이드 파일이 모두 존재하는지 확인한다."""
+    """README.md와 docs/*.md 28개 교안·운영 가이드 파일이 모두 존재하는지 확인한다."""
     assert (ROOT_DIR / "README.md").is_file()
-    assert len(DOC_FILES) == 26
+    assert len(DOC_FILES) == 28
 
 
 def _validate_intro_mermaid(path: Path) -> list[str]:

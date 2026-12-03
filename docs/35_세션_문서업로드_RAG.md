@@ -1,6 +1,6 @@
-# 34. 세션 문서 업로드 RAG
+# 35. 세션 문서 업로드 RAG
 
-실습 파일: `34_web_doc_upload_rag.py`
+실습 파일: `35_web_doc_upload_rag.py`
 
 ```mermaid
 flowchart LR
@@ -13,9 +13,10 @@ flowchart LR
 
 ## 앞 단계에서 이어받는 것
 
-[33. Streamlit PDF RAG 챗봇][r1]은 미리 정해진 PDF만 검색했습니다.
-이제 사용자가 브라우저에서 직접 문서를 올려 **현재 세션 전용 임시 벡터
-DB**를 만들어 질의합니다.
+[34. Streamlit 파일 업로드 저장 기초](34_Streamlit_파일업로드_저장기초.md)에서
+`st.file_uploader`로 파일을 받아 바이트(`bytes`)로 저장하는 원리를
+배웠습니다. 이제 사용자가 올린 문서를 **현재 세션 전용 임시 벡터
+DB**에 색인해 바로 질의합니다.
 
 ## 학습 목표
 
@@ -40,7 +41,7 @@ DB**를 만들어 질의합니다.
 ## 단계별 실습
 
 ```bash
-uv run streamlit run 34_web_doc_upload_rag.py
+uv run streamlit run 35_web_doc_upload_rag.py
 ```
 
 - **파일 업로드**: `.txt` 또는 `.pdf` 업로드 후 바로 질문이 가능한지

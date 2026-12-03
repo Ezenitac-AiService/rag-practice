@@ -69,4 +69,4 @@ uv run streamlit run 31_streamlit_ui_base.py
 - **`uv run python 31_...` 실행 시 웹이 안 열림**: Streamlit 앱은
   반드시 `uv run streamlit run 31_streamlit_ui_base.py`로 실행
 
-[r1]: 23_현대적_마크다운_PDF_RAG.md
+[r1]: 24_현대적_마크다운_PDF_RAG.md

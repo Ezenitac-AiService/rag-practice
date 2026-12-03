@@ -90,7 +90,7 @@ if "messages_stage12" not in st.session_state:
 
 with st.sidebar:
     # [새 개념 1] 영구 카테고리(컬렉션) 생성 및 통계 확인
-    # - 34_web_doc_upload_rag.py의 임시 세션 저장소와 달리, 여기서 만든
+    # - 35_web_doc_upload_rag.py의 임시 세션 저장소와 달리, 여기서 만든
     #   카테고리는 디스크(./chroma_db_categories)에 영구 보관됩니다.
     st.subheader("1. 카테고리 생성/선택")
     new_category = st.text_input(
