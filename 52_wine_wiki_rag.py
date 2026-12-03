@@ -91,6 +91,10 @@ def refresh_wine_chroma(articles: list[dict[str, str]]) -> None:
         persist_directory=CHROMA_WINE_DIR,
     )
     existing_ids = vs.get().get("ids", [])
+    # [새 개념 1] load_wine_retriever.clear() 캐시 무효화
+    # - 33_streamlit_rag_chatbot.py의 @st.cache_resource로 묶인 검색기는
+    #   메모리에 남아 있으므로, 새 문서를 수집·갱신한 직후에는 .clear()를
+    #   호출해 캐시를 비워야 다음 질의부터 최신 벡터가 반영됩니다.
     if existing_ids:
         vs.delete(ids=existing_ids)
     if docs:
@@ -127,6 +131,11 @@ with st.sidebar:
         else 0
     )
     st.caption(f"현재 저장: {saved_count}건 (`{WINE_SNAPSHOT_PATH}`)")
+    # [새 개념 2] st.slider와 st.radio 위젯
+    # - st.slider: 최소~최대 범위 안에서 숫자를 드래그해 고르는 슬라이더.
+    # - st.radio: 여러 선택지 중 1개를 동그라미 버튼으로 고르는 위젯.
+    #   (웹 채팅 기본 구조는 32_streamlit_chatbot.py,
+    #    Wikipedia 수집 원리는 51_wine_wiki_base.py 참고)
     collect_limit = st.slider(
         "수집할 주제 수",
         min_value=1,
@@ -145,6 +154,8 @@ with st.sidebar:
     )
     if st.button("Wikipedia 문서 수집 실행", width="stretch"):
         try:
+            # with st.spinner(...): 작업이 끝날 때까지 빙글빙글 도는
+            # 진행 표시(로딩 스피너)를 보여줍니다.
             with st.spinner(
                 "영문 Wikipedia 문서를 확인·수집 중입니다..."
             ):

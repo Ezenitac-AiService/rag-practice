@@ -89,14 +89,20 @@ if "messages_stage12" not in st.session_state:
     st.session_state.messages_stage12 = []
 
 with st.sidebar:
+    # [새 개념 1] 영구 카테고리(컬렉션) 생성 및 통계 확인
+    # - 34_web_doc_upload_rag.py의 임시 세션 저장소와 달리, 여기서 만든
+    #   카테고리는 디스크(./chroma_db_categories)에 영구 보관됩니다.
     st.subheader("1. 카테고리 생성/선택")
     new_category = st.text_input(
         "새 카테고리 이름",
         placeholder="예: 인사규정, 제품매뉴얼",
     )
+    # .strip()으로 앞뒤 공백을 뺀 값이 비어 있지 않을 때만 생성합니다.
     if st.button("카테고리 생성") and new_category.strip():
         store.create_category(new_category.strip())
         st.success(f"카테고리 '{new_category.strip()}' 준비 완료!")
+        # 사이드바 선택 목록에 새 카테고리가 바로 뜨도록 화면을 새로고침
+        # 합니다(st.rerun 설명은 33_streamlit_rag_chatbot.py 참고).
         st.rerun()
 
     categories = store.list_categories()
@@ -105,6 +111,8 @@ with st.sidebar:
         categories,
     )
 
+    # 현재 선택된 카테고리에 저장된 청크 수와 파일 목록을 조회해
+    # 안내 문구(st.caption)로 보여줍니다.
     stats = store.get_category_stats(selected_category)
     st.caption(
         f"등록 청크 수: {stats['document_count']}개 | 파일: "
@@ -125,6 +133,9 @@ with st.sidebar:
         if parsed.error_message:
             st.error(parsed.error_message)
         else:
+            # [새 개념 2] upsert_document_chunks(삽입+교체)
+            # - 41_category_store_base.py 원리를 모듈화한 메서드로, 같은
+            #   파일을 다시 올리면 기존 청크를 지우고 새 청크로 교체합니다.
             count = store.upsert_document_chunks(
                 selected_category,
                 parsed.filename,

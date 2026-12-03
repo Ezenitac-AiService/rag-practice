@@ -134,11 +134,15 @@ if "messages_stage15" not in st.session_state:
 
 with st.sidebar:
     st.subheader("음식 사진 업로드")
+    # 이미지 업로드/리사이즈·Base64 원리는 53_vision_base.py,
+    # Wine Wiki 검색 구조는 52_wine_wiki_rag.py 참고.
     uploaded_photo = st.file_uploader(
         "음식 사진을 선택하세요 (.png, .jpg, .jpeg, .webp)",
         type=["png", "jpg", "jpeg", "webp"],
     )
     if uploaded_photo is not None:
+        # [새 개념 1] st.image(): 업로드한 사진 파일을 사이드바에 미리
+        # 그려서 사용자가 올바른 이미지를 올렸는지 눈으로 확인하게 합니다.
         st.image(
             uploaded_photo,
             caption="업로드된 사진",
@@ -165,6 +169,9 @@ if user_text := st.chat_input(
             non_food_refusal = False
 
             if uploaded_photo is not None:
+                # [새 개념 2] 2단계 결합 (Vision 음식 인식 -> Wine Wiki 검색)
+                # - 먼저 사진이 음식인지 판별(비음식이면 거절)하고, 음식이면
+                #   인식된 요리명·특징을 검색어에 합쳐 와인 지식을 찾습니다.
                 vision_res = invoke_vision_with_fallback(
                     VISION_FOOD_PROMPT,
                     uploaded_photo.getvalue(),

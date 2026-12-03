@@ -48,8 +48,12 @@ custom = input(
 targets = [Path(custom)] if custom else default_files
 
 for path in targets:
+    # path.suffix.lower(): 파일 확장자(.TXT, .Pdf 등)를 소문자로 통일해
+    # 대소문자 구분 없이 포맷을 판별합니다.
     ext = path.suffix.lower()
     if ext == ".ppt":
+        # 구형 .ppt(이진 바이너리)는 텍스트 구조가 복잡해 깨질 수 있으므로
+        # 오류 대신 .pptx 변환 안내를 출력하고 다음 파일로 건너뜁니다.
         print(
             f"\n[{path.name}] -> 안내: 구형 .ppt(바이너리) 형식은 "
             f"직접 파싱이 불안정하므로 PowerPoint에서 .pptx로 저장 "
@@ -63,6 +67,9 @@ for path in targets:
     if ext in {".txt", ".md"}:
         text = path.read_text(encoding="utf-8")
     elif ext == ".html":
+        # [새 개념 1] BeautifulSoup HTML 파싱 & 불필요 태그 제거
+        # - 웹페이지의 <script>(자바스크립트)와 <style>(CSS)은 검색에
+        #   방해가 되므로 tag.decompose()로 트리에서 완전히 도려냅니다.
         soup = BeautifulSoup(
             path.read_text(encoding="utf-8"),
             "html.parser",
@@ -71,6 +78,9 @@ for path in targets:
             tag.decompose()
         text = soup.get_text(separator=" ", strip=True)
     elif ext == ".pptx":
+        # [새 개념 2] python-pptx 슬라이드 본문 + 발표자 노트 결합
+        # - enumerate(..., start=1): 슬라이드 번호를 1부터 세기 위해
+        #   start=1 옵션을 줍니다.
         prs = Presentation(str(path))
         parts = []
         for idx, slide in enumerate(prs.slides, start=1):
@@ -78,6 +88,8 @@ for path in targets:
                 s.text.strip() for s in slide.shapes
                 if s.has_text_frame and s.text.strip()
             )
+            # 삼항 연산자(A if 조건 else B): 발표자 노트가 있을 때만
+            # 텍스트를 꺼내고, 없으면 빈 문자열("")로 처리합니다.
             notes = (
                 slide.notes_slide.notes_text_frame.text.strip()
                 if slide.has_notes_slide else ""
@@ -85,6 +97,9 @@ for path in targets:
             parts.append(f"[슬라이드 {idx}] {body} | 노트: {notes}")
         text = "\n".join(parts)
     elif ext == ".xlsx":
+        # [새 개념 3] openpyxl 엑셀 수식 결과값 읽기(data_only=True)
+        # - data_only=True를 켜야 '=SUM(...)' 수식 식 자체가 아니라
+        #   실제 계산된 숫자 결과를 읽어옵니다.
         wb = openpyxl.load_workbook(path, data_only=True)
         ws = wb.active
         rows = [

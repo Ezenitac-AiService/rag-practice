@@ -57,6 +57,9 @@ print(
     "\n1) 로컬 한국어 TTS 모델 로드 및 음성 합성 시작 (최초 실행 시 "
     "모델 다운로드 안내)..."
 )
+# [새 개념 1] time.perf_counter()로 정밀 실행 시간 측정
+# - 실제 오디오 길이(duration_seconds) 대비 생성 시간(elapsed)의 비율인
+#   RTF(Real-Time Factor)를 계산합니다. RTF < 1.0이면 실시간보다 빠릅니다.
 start = time.perf_counter()
 speech = synthesize_korean_speech(
     sample_text,
@@ -65,6 +68,7 @@ speech = synthesize_korean_speech(
 )
 elapsed = time.perf_counter() - start
 
+# Path.write_bytes(): 음성 바이트 데이터를 .wav 파일로 한 번에 저장합니다.
 OUTPUT_WAV.write_bytes(speech.wav_bytes)
 rtf = (
     elapsed / speech.duration_seconds
@@ -82,4 +86,6 @@ for bad_input in ("   ", "... !!! ???"):
     try:
         synthesize_korean_speech(bad_input)
     except ValueError as exc:
+        # {bad_input!r}: '!r'은 공백("   ")도 따옴표까지 그대로 보이게
+        # 출력하는 f-string 포맷 지정자입니다.
         print(f"   -> 안전하게 거절됨 ({bad_input!r}): {exc}")

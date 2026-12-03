@@ -74,9 +74,13 @@ with st.sidebar:
         st.rerun()
 
 for msg in st.session_state.messages_stage17:
+    # 기본 채팅 UI는 32_streamlit_chatbot.py, TTS 모듈은 62_local_korean_tts.py
+    # 참고. 여기서는 각 말풍선에 저장된 audio 바이트를 다시 재생합니다.
     with st.chat_message(msg["role"]):
         st.markdown(msg["content"])
         if msg.get("audio"):
+            # [새 개념 1] st.audio(): WAV 바이트 데이터를 브라우저 내장
+            # 오디오 플레이어로 렌더링합니다.
             st.audio(msg["audio"], format="audio/wav")
 
 if prompt := st.chat_input(
@@ -125,6 +129,9 @@ if prompt := st.chat_input(
             st.caption(f"응답 제공자: {result.provider}")
 
             if auto_voice:
+                # [새 개념 2] 음성 합성 실패 격리(Graceful Degradation)
+                # - TTS에 실패해도 이미 생성된 텍스트 답변은 깨지지 않도록
+                #   별도의 try/except로 감싸 경고(st.warning)만 띄웁니다.
                 try:
                     with st.spinner(
                         "로컬 한국어 음성을 생성하는 중입니다..."

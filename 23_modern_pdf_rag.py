@@ -137,7 +137,8 @@ if modern_chunks:
         print("   [안내] 추출된 제목 메타데이터가 없어 기본 청크로 표시했습니다.")
 
     # 표(| ... |)가 포함된 동일 페이지를 찾아 두 방식의 추출 차이를 나란히 비교합니다.
-    # find_first_table_page_index()는 표가 있으면 0부터 시작하는 페이지 번호(정수)를, 없으면 None을 반환합니다.
+    # find_first_table_page_index()는 표가 있으면 0부터 시작하는
+    # 페이지 번호(정수)를, 없으면 None을 반환합니다.
     table_idx = ru.find_first_table_page_index(page_markdowns)
     if table_idx is not None:
         target_idx = table_idx

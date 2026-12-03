@@ -16,7 +16,8 @@ from langchain_core.messages import (
     SystemMessage,
 )
 
-# 프로젝트 내부 헬퍼 모듈로, 설정된 LLM(Groq 또는 Ollama)을 호출하고 실패 시 대체 모델로 넘기는(fallback) 함수입니다.
+# 프로젝트 내부 헬퍼 모듈로, 설정된 LLM(Groq 또는 Ollama)을 호출하고
+# 실패 시 대체 모델로 넘기는(fallback) 함수입니다.
 from rag_helpers.llm_provider import invoke_with_fallback
 
 # ====================================================================
@@ -68,7 +69,8 @@ with st.expander(
     "단계 안내 ([이전 단계] → [이번 단계] → [다음 단계])",
     expanded=False,
 ):
-    # st.markdown()을 사용하면 굵은 글씨(**), 글머리 기호(-) 등 마크다운 문법으로 깔끔하게 안내문을 출력할 수 있습니다.
+    # st.markdown()을 사용하면 굵은 글씨(**), 글머리 기호(-) 등
+    # 마크다운 문법으로 깔끔하게 안내문을 출력할 수 있습니다.
     st.markdown(
         "- **[이전 단계]** 31단계: LLM/RAG 없이 `st.session_state`로 "
         "웹 채팅 UI 기초를 구현했음\n"
@@ -154,7 +156,8 @@ if prompt := st.chat_input("질문을 입력하세요..."):
     with st.chat_message("assistant"):
         try:
             # 대화 이력(history_messages)과 모델/제공자 설정을 넘겨 LLM 응답을 요청합니다.
-            # temperature=0.3은 창의성보다 일관되고 차분한 답변을 유도하는 설정입니다(보통 0.0~1.0 사이 값 사용).
+            # temperature=0.3은 창의성보다 일관되고 차분한 답변을
+            # 유도하는 설정입니다(보통 0.0~1.0 사이 값 사용).
             result = invoke_with_fallback(
                 history_messages,
                 temperature=0.3,
@@ -166,7 +169,8 @@ if prompt := st.chat_input("질문을 입력하세요..."):
             # 모델이 생성한 최종 답변 텍스트를 꺼냅니다.
             reply_text = result.content
 
-            # 주 모델 호출이 실패해 대체 모델(폴백, fallback)로 전환된 경우, 그 사유를 작은 안내 문구(st.caption)로 보여줍니다.
+            # 주 모델 호출이 실패해 대체 모델(폴백, fallback)로 전환된
+            # 경우, 그 사유를 작은 안내 문구(st.caption)로 보여줍니다.
             if result.fallback_used and result.fallback_reason:
                 st.caption(f"폴백 안내: {result.fallback_reason}")
 
@@ -176,7 +180,8 @@ if prompt := st.chat_input("질문을 입력하세요..."):
             # 실제로 어떤 제공자(예: groq, ollama)가 이번 답변을 생성했는지 말풍선 아래에 작게 표시합니다.
             st.caption(f"응답 제공자: {result.provider}")
         except RuntimeError as exc:
-            # API 키 누락, 서버 연결 실패 등 실행 중 오류가 발생하면 앱 전체가 죽지 않도록 잡아서 빨간 에러 박스로 안내합니다.
+            # API 키 누락, 서버 연결 실패 등 실행 중 오류가 발생하면
+            # 앱 전체가 죽지 않도록 잡아서 빨간 에러 박스로 안내합니다.
             reply_text = f"응답 생성 중 오류가 발생했습니다: {exc}"
             st.error(reply_text)
 

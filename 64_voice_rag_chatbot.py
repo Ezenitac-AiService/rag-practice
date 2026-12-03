@@ -147,6 +147,10 @@ if "messages_stage18" not in st.session_state:
     st.session_state.messages_stage18 = []
 
 with st.sidebar:
+    # 통합 어시스턴트는 앞서 배운 3가지 기술을 하나로 묶습니다:
+    # - 카테고리 다중 포맷 RAG: 44_multiformat_rag_chatbot.py 참고
+    # - 음식 사진 Vision + Wine Wiki: 54_wine_sommelier_vision_rag.py 참고
+    # - 로컬 한국어 TTS 음성 출력: 63_voice_chatbot.py 참고
     st.subheader("1. 어시스턴트 모드")
     app_mode = st.radio(
         "모드 선택",
@@ -155,6 +159,8 @@ with st.sidebar:
 
     st.divider()
     st.subheader("2. 음성 출력 설정")
+    # [새 개념] st.toggle(): ON/OFF 스위치 위젯으로 자동 음성 출력 여부를
+    # 제어합니다(value=True이므로 처음부터 켜진 상태로 시작).
     auto_voice = st.toggle("자동 음성 답변 (Auto-Voice)", value=True)
     voice_name = st.selectbox(
         "목소리 스타일",

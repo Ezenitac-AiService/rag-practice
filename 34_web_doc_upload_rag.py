@@ -15,12 +15,10 @@ from rag_helpers.rag_utils import (
 
 # ====================================================================
 # [34단계] 웹 문서 업로드 RAG 챗봇 (세션 격리형)
-# - 33단계에서는 코드에 고정된 PDF만 질문할 수 있었습니다.
-# - 이번 단계에서는 브라우저에서 문서를 직접 업로드해 즉시 색인하고
-#   질의합니다.
-# - 단, FAISS 벡터 저장소를 st.session_state(메모리)에만 보관하므로
-#   새로고침 시 초기화되고
-#   주제별 카테고리 분류가 어렵다는 한계를 체험합니다.
+# - 기본 챗봇 구조는 32_streamlit_chatbot.py, @st.cache_resource·
+#   사이드바·RAG 검색 흐름은 33_streamlit_rag_chatbot.py 참고.
+# - 이번 단계에서는 브라우저에서 문서를 직접 업로드해 바이트(bytes)로
+#   수신하고, 세션 전용 임시 FAISS에 색인하는 새 개념에 집중합니다.
 # ====================================================================
 dotenv.load_dotenv(".env")
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "").strip()
@@ -73,6 +71,10 @@ prompt_template = build_rag_prompt_template(
     "현재 세션에 업로드된 문서 문맥"
 )
 
+# [새 개념 1] 세션 전용 벡터 저장소·파일 목록 상태 초기화
+# - session_vectorstore_11은 브라우저 탭(세션) 메모리에만 존재하므로
+#   새로고침하거나 탭을 닫으면 사라집니다(영구 저장은 41~42단계에서
+#   다룹니다).
 if "session_vectorstore_11" not in st.session_state:
     st.session_state.session_vectorstore_11 = None
 if "session_files_11" not in st.session_state:
@@ -82,11 +84,18 @@ if "messages_stage11" not in st.session_state:
 
 with st.sidebar:
     st.subheader("현재 세션 문서 등록")
+    # [새 개념 2] st.file_uploader와 UploadedFile 객체
+    # - 사용자가 브라우저에서 파일을 고르면 UploadedFile 객체가 반환되고,
+    #   아직 고르지 않았으면 None이 됩니다. type=["txt", "pdf"]로 허용할
+    #   확장자를 제한합니다.
     uploaded_file = st.file_uploader(
         "문서 업로드 (.txt, .pdf)",
         type=["txt", "pdf"],
     )
     if uploaded_file is not None and st.button("세션에 문서 등록"):
+        # uploaded_file.name은 파일 이름, .getvalue()는 파일 내용을
+        # 이진 데이터(bytes) 그대로 꺼내는 메서드입니다.
+        # parse_uploaded_bytes()는 이 바이트를 읽어 청크로 나눕니다.
         parsed = parse_uploaded_bytes(
             uploaded_file.name,
             uploaded_file.getvalue(),
@@ -94,6 +103,10 @@ with st.sidebar:
         if parsed.error_message:
             st.error(parsed.error_message)
         else:
+            # [새 개념 3] 첫 문서 vs 추가 문서 색인 분기
+            # - 첫 문서일 때는 FAISS.from_documents()로 새 저장소를 만들고,
+            #   두 번째 문서부터는 add_documents()로 기존 저장소에 이어
+            #   붙입니다.
             if st.session_state.session_vectorstore_11 is None:
                 st.session_state.session_vectorstore_11 = (
                     FAISS.from_documents(
@@ -117,6 +130,7 @@ with st.sidebar:
                 f"{len(parsed.chunks)}개)"
             )
 
+    # st.divider(): 위아래 영역을 시각적으로 나누는 가로 구분선입니다.
     st.divider()
     st.write("**현재 세션 문서 목록** (새로고침 시 사라짐)")
     if st.session_state.session_files_11:
@@ -161,6 +175,9 @@ if query := st.chat_input("업로드한 문서에 대해 질문하세요..."):
                     groq_model=GROQ_MODEL,
                     ollama_model=OLLAMA_MODEL,
                 )
+                # [새 개념 4] 세트 컴프리헨션 { ... }으로 중복 출처 제거
+                # - sorted({...})는 중복 없는 집합(set)을 만든 뒤 가나다순으로
+                #   정렬해 리스트로 돌려줍니다.
                 sources = sorted({
                     str(d.metadata.get("source", ""))
                     for d in docs if d.metadata.get("source")

@@ -50,6 +50,8 @@ menu_db = Chroma(
 
 # 2. 동일 파일명 재업로드 시 중복을 막기 위해 기존 source를 먼저
 # 삭제한 뒤 새 청크를 추가합니다.
+# - 멱등성(Idempotency): 같은 파일을 여러 번 다시 올려도 데이터가
+#   중복 누적되지 않고 항상 최신 상태 1벌만 유지되는 성질입니다.
 def upsert_by_source(
     db: Chroma, source_name: str, texts: list[str]
 ) -> int:
@@ -57,6 +59,9 @@ def upsert_by_source(
     Replace existing chunks for source_name so repeated runs stay
     idempotent.
     """
+    # where={"source": source_name}: 메타데이터 필터 조건에 맞는 기존
+    # 조각만 골라 삭제한 뒤, 리스트 컴프리헨션으로 새 Document 목록을
+    # 만들어 다시 저장합니다.
     db.delete(where={"source": source_name})
     docs = [
         Document(page_content=t, metadata={"source": source_name})

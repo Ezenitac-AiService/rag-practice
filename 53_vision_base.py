@@ -70,9 +70,15 @@ question = (
 
 # 1. Pillow로 최대 1024px 이하로 줄이고 JPEG 압축해 Base64 4MB 제한
 # 이내로 유지
+# - Vision AI 모델은 이미지 파일을 직접 받는 대신, 이미지를 텍스트(문자열)로
+#   부호화(Base64)한 Data URI 형식을 입력으로 받습니다.
+# - thumbnail((1024, 1024)): 원본 비율을 유지하면서 가로/세로 최대 크기를
+#   1024픽셀 이하로 줄여 전송 속도와 API 용량 한도를 지킵니다.
 with Image.open(img_path) as img:
     rgb = img.convert("RGB")
     rgb.thumbnail((1024, 1024))
+    # io.BytesIO(): 디스크에 임시 파일을 저장하지 않고 메모리(RAM) 안에
+    # 가상의 파일 버퍼를 만들어 JPEG 바이트를 기록합니다.
     buf = io.BytesIO()
     rgb.save(buf, format="JPEG", quality=85)
     b64_str = base64.b64encode(buf.getvalue()).decode("ascii")
@@ -82,6 +88,9 @@ with Image.open(img_path) as img:
             "초과했습니다."
         )
 
+# [새 개념] 멀티모달 HumanMessage (텍스트 + image_url 동시 전달)
+# - content에 단순 문자열 대신 딕셔너리 리스트를 넣어 질문과 이미지를
+#   한 번에 모델에게 전달합니다.
 data_uri = f"data:image/jpeg;base64,{b64_str}"
 message = HumanMessage(
     content=[

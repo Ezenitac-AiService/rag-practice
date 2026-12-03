@@ -84,6 +84,10 @@ if raw_n and raw_n != "0":
     print(f"   -> 영문 Wikipedia에서 {count}개 주제 수집 중...")
     articles = []
     for title_q in selected:
+        # [새 개념 1] Wikipedia MediaWiki API HTTP 요청
+        # - requests.get()으로 외부 웹 API에 질의를 보냅니다.
+        #   explaintext="1": HTML 태그 없이 순수 본문 텍스트만 요청합니다.
+        #   redirects="1": 넘겨주기(리다이렉트) 문서도 자동으로 따라갑니다.
         resp = requests.get(
             "https://en.wikipedia.org/w/api.php",
             headers=WIKI_HEADERS,
@@ -97,6 +101,8 @@ if raw_n and raw_n != "0":
             },
             timeout=15,
         )
+        # raise_for_status(): 4xx/5xx HTTP 오류 응답 시 즉시 예외를 내어
+        # 잘못된 JSON 파싱을 막습니다.
         resp.raise_for_status()
         pages = resp.json().get("query", {}).get("pages", {}).values()
         for p in pages:

@@ -111,12 +111,18 @@ with st.sidebar:
         "지원: .txt, .md, .html, .pdf, .pptx, .xlsx (.ppt는 안내 "
         "메시지 출력)"
     )
+    # [새 개념] 다중 포맷 일괄 업로드(accept_multiple_files=True)
+    # - 카테고리 관리 구조는 42_category_rag_chatbot.py 참고.
+    # - accept_multiple_files=True를 켜면 st.file_uploader가 단일 객체가
+    #   아닌 UploadedFile 리스트를 반환하므로 for 루프로 순회해 등록합니다.
     uploaded_files = st.file_uploader(
         "파일 선택 (복수 선택 가능)",
         type=["txt", "md", "html", "pdf", "pptx", "ppt", "xlsx"],
         accept_multiple_files=True,
     )
     if uploaded_files and st.button("선택한 파일 일괄 등록"):
+        # 43_multiformat_parser_base.py 원리를 모듈화한
+        # parse_uploaded_bytes()가 확장자별 파서를 자동 선택합니다.
         for file_obj in uploaded_files:
             parsed = parse_uploaded_bytes(
                 file_obj.name,
