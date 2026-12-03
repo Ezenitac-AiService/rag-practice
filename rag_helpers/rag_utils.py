@@ -1,6 +1,7 @@
 """Reusable RAG helper functions for Lessons 6-8."""
 
 from pathlib import Path
+import re
 import pandas as pd
 from langchain_core.documents import Document
 from langchain_core.prompts import ChatPromptTemplate
@@ -114,3 +115,56 @@ def build_wine_pairing_prompt_template() -> ChatPromptTemplate:
 
 답변:"""
     return ChatPromptTemplate.from_template(template)
+
+
+def select_sample_metadata_chunk(chunks: list[Document]) -> tuple[int, Document]:
+    """Select the first chunk with non-empty metadata, falling back to index 0."""
+    if not chunks:
+        raise ValueError("비교할 청크 목록이 비어 있습니다.")
+
+    # 표지처럼 제목(#, ##, ###)이 없는 첫 청크({})를 건너뛰고 실제 메타데이터가 있는 청크를 찾습니다.
+    for idx, chunk in enumerate(chunks):
+        if chunk.metadata:
+            return idx, chunk
+    return 0, chunks[0]
+
+
+_MARKDOWN_TABLE_SEP_RE = re.compile(r"^\s*\|(?:\s*:?-{2,}:?\s*\|)+\s*$", re.MULTILINE)
+
+
+def find_first_table_page_index(page_markdowns: list[str]) -> int | None:
+    """Return the 0-based index of the first page containing a Markdown table, or None."""
+    for idx, page_md in enumerate(page_markdowns):
+        if "|" in page_md and _MARKDOWN_TABLE_SEP_RE.search(page_md):
+            return idx
+    return None
+
+
+def format_comparison_excerpt(
+    text: str,
+    *,
+    max_lines: int = 10,
+    max_chars: int = 400,
+    prefer_table: bool = False,
+) -> str:
+    """Extract a concise, bounded preview (optionally centered on a Markdown table)."""
+    lines = [line.rstrip() for line in text.splitlines() if line.strip()]
+    if not lines:
+        return ""
+
+    start_idx = 0
+    if prefer_table:
+        for i, line in enumerate(lines):
+            if line.lstrip().startswith("|"):
+                start_idx = i
+                break
+
+    selected = lines[start_idx : start_idx + max_lines]
+    truncated = start_idx + max_lines < len(lines)
+    joined = "\n".join(selected)
+
+    if len(joined) > max_chars:
+        joined = joined[:max_chars].rstrip()
+        truncated = True
+
+    return f"{joined}..." if truncated else joined

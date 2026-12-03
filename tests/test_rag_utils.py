@@ -84,3 +84,60 @@ def test_build_wine_pairing_prompt_template_allows_culinary_reasoning():
     rendered = prompt.format(context="Champagne pairs well with fried food.", question="파전과 가격")
     assert "페어링" in rendered or "원칙" in rendered
     assert "주어진 문서에서 해당 정보를 찾을 수 없어 모른다" not in rendered
+
+
+def test_select_sample_metadata_chunk_skips_empty_leading_metadata() -> None:
+    """선행 청크 메타데이터가 비어 있어도 실제 제목 메타데이터가 있는 청크를 선택한다."""
+    from rag_helpers.rag_utils import select_sample_metadata_chunk
+
+    chunks = [
+        Document(page_content="표지", metadata={}),
+        Document(page_content="본문", metadata={"h2": "1. 기본 원칙"}),
+        Document(page_content="세부", metadata={"h2": "1. 기본 원칙", "h3": "가독성"}),
+    ]
+    idx, chosen = select_sample_metadata_chunk(chunks)
+    assert idx == 1
+    assert chosen.metadata == {"h2": "1. 기본 원칙"}
+
+
+def test_select_sample_metadata_chunk_falls_back_when_all_empty() -> None:
+    """모든 청크의 메타데이터가 비어 있으면 첫 번째 청크로 안전하게 폴백한다."""
+    from rag_helpers.rag_utils import select_sample_metadata_chunk
+
+    chunks = [Document(page_content="일반 본문", metadata={})]
+    idx, chosen = select_sample_metadata_chunk(chunks)
+    assert idx == 0
+    assert chosen.metadata == {}
+
+
+def test_find_first_table_page_index_detects_markdown_table_and_handles_missing() -> None:
+    """마크다운 표가 포함된 첫 페이지 인덱스를 찾고, 표가 없으면 None을 반환한다."""
+    from rag_helpers.rag_utils import find_first_table_page_index
+
+    pages = [
+        "# 표지\n전자정부 가이드라인",
+        "## 본문\n일반 문단입니다.",
+        "## 설계 기준\n| 항목 | 설명 |\n| --- | --- |\n| 명도 | 4.5:1 이상 |",
+    ]
+    assert find_first_table_page_index(pages) == 2
+    assert find_first_table_page_index(["# 제목만 있음", "표가 없는 일반 페이지"]) is None
+
+
+def test_format_comparison_excerpt_focuses_table_and_bounds_output() -> None:
+    """표 영역을 우선 발췌하고 최대 줄 수(10줄)·글자 수(400자) 초과 시 생략(...) 표시를 붙인다."""
+    from rag_helpers.rag_utils import format_comparison_excerpt
+
+    long_prefix = "\n".join(f"서론 문장 {i}" for i in range(1, 15))
+    table_block = (
+        "| 원칙 | 설명 |\n"
+        "| --- | --- |\n"
+        "| 1 | 사용자 중심 |\n"
+        "| 2 | 모두를 위한 설계 |"
+    )
+    text = f"{long_prefix}\n{table_block}\n" + "\n".join(f"후속 문장 {i} " + ("가나다라" * 20) for i in range(10))
+
+    excerpt = format_comparison_excerpt(text, max_lines=10, max_chars=400, prefer_table=True)
+    assert "| 원칙 | 설명 |" in excerpt
+    assert len(excerpt.splitlines()) <= 10
+    assert len(excerpt) <= 404  # "..." 포함 여유
+    assert excerpt.endswith("...")

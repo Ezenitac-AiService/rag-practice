@@ -7,18 +7,19 @@ import os
 import dotenv
 import pymupdf
 from langchain_chroma import Chroma
-from langchain_community.document_loaders import PyMuPDFLoader
+from langchain_core.documents import Document
 from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 from rag_helpers.llm_provider import invoke_with_fallback
-from rag_helpers.rag_utils import (
-    build_rag_prompt_template,
-    filter_non_empty_chunks,
-    format_docs_for_context,
-    split_markdown_with_headers,
-    validate_file_exists,
-)
+from rag_helpers import rag_utils as ru
+# from rag_helpers.rag_utils import (
+#     build_rag_prompt_template,
+#     filter_non_empty_chunks,
+#     format_docs_for_context,
+#     split_markdown_with_headers,
+#     validate_file_exists,
+# )
 
 # ====================================================================
 # [23단계] 최신 트렌드 개선 - 구조 인식 마크다운 파싱(PyMuPDF 2.x) +
@@ -61,7 +62,7 @@ PDF_FILE_PATH = "전자정부웹사이트UIUX가이드라인.pdf"
 CHROMA_MODERN_DIR = "./chroma_db_modern"
 
 try:
-    validate_file_exists(PDF_FILE_PATH)
+    ru.validate_file_exists(PDF_FILE_PATH)
 except FileNotFoundError as exc:
     print(f"\n[오류] {exc}")
     raise SystemExit(1)
@@ -75,24 +76,42 @@ print(
     f"{PDF_FILE_PATH}"
 )
 with pymupdf.open(PDF_FILE_PATH) as pdf_doc:
-    markdown_text = pdf_doc.to_markdown()
+    # 텍스트 기반 PDF이므로 use_ocr=False로 불필요한 RapidOCR 설치 경고를 끕니다.
+    # page_chunks=True를 사용하면 페이지별 마크다운과 전체 문서를 한 번에 얻을 수 있습니다.
+    page_items = pdf_doc.to_markdown(page_chunks=True, use_ocr=False)
+    page_markdowns = [item["text"] for item in page_items]
+    markdown_text = "\n\n".join(
+        text for text in page_markdowns if text.strip()
+    )
+
+    # 비교를 위해 22단계 방식(단순 텍스트 추출 + 글자 수 분할)도 함께 실행합니다.
+    # langchain-community PyMuPDFLoader 대신 pymupdf를 직접 사용해 DeprecationWarning을 없앱니다.
+    total_pages = len(pdf_doc)
+    baseline_docs = [
+        Document(
+            page_content=page.get_text("text"),
+            metadata={
+                "source": PDF_FILE_PATH,
+                "page": idx,
+                "total_pages": total_pages,
+            },
+        )
+        for idx, page in enumerate(pdf_doc)
+    ]
 
 # 마크다운 제목(#, ##, ###) 단위로 먼저 나누고, 긴 문단만 추가로 700자
 # 제한 분할합니다.
-modern_chunks = split_markdown_with_headers(
+modern_chunks = ru.split_markdown_with_headers(
     markdown_text,
     chunk_size=700,
     chunk_overlap=50,
 )
 
-# 비교를 위해 22단계 방식(단순 텍스트 추출 + 글자 수 분할)도 함께
-# 실행해 청크 개수를 비교합니다.
-baseline_docs = PyMuPDFLoader(PDF_FILE_PATH).load()
-baseline_chunks = filter_non_empty_chunks(
+baseline_chunks = ru.filter_non_empty_chunks(
     RecursiveCharacterTextSplitter(
         chunk_size=700,
-        chunk_overlap=50).split_documents(baseline_docs,
-    )
+        chunk_overlap=50,
+    ).split_documents(baseline_docs)
 )
 
 print("\n2) 22단계(기본 텍스트) vs 23단계(마크다운 구조) 청킹 비교")
@@ -101,10 +120,59 @@ print(
     f"메타데이터: {baseline_chunks[0].metadata}"
 )
 if modern_chunks:
+    sample_idx, sample_modern = ru.select_sample_metadata_chunk(modern_chunks)
     print(
         f"   - 23단계 구조 청크 수: {len(modern_chunks)}개 | 샘플 "
-        f"메타데이터: {modern_chunks[0].metadata}"
+        f"메타데이터(청크 #{sample_idx}): {sample_modern.metadata}"
     )
+    if not sample_modern.metadata:
+        print("   [안내] 추출된 제목 메타데이터가 없어 기본 청크로 표시했습니다.")
+
+    # 표(| ... |)가 포함된 동일 페이지를 찾아 두 방식의 추출 결과를 나란히 비교합니다.
+    table_idx = ru.find_first_table_page_index(page_markdowns)
+    if table_idx is not None:
+        target_idx = table_idx
+        print(f"\n   [표(테이블) 포함 {target_idx + 1}페이지 실제 추출 비교]")
+    else:
+        target_idx = 0
+        print("\n   [참고] 표가 포함된 페이지가 없어 1페이지 기준으로 비교합니다.")
+
+    page_md_chunks = ru.split_markdown_with_headers(
+        page_markdowns[target_idx],
+        chunk_size=700,
+        chunk_overlap=50,
+    )
+    page_meta = (
+        ru.select_sample_metadata_chunk(page_md_chunks)[1].metadata
+        if page_md_chunks
+        else sample_modern.metadata
+    )
+    if not page_meta:
+        page_meta = sample_modern.metadata
+
+    baseline_excerpt = ru.format_comparison_excerpt(
+        baseline_docs[target_idx].page_content,
+        max_lines=10,
+        max_chars=400,
+        prefer_table=False,
+    )
+    modern_excerpt = ru.format_comparison_excerpt(
+        page_markdowns[target_idx],
+        max_lines=10,
+        max_chars=400,
+        prefer_table=(table_idx is not None),
+    )
+
+    print(
+        f"   [22단계 방식 - 일반 텍스트] 메타데이터: "
+        f"{baseline_docs[target_idx].metadata}"
+    )
+    for line in baseline_excerpt.splitlines():
+        print(f"      {line}")
+
+    print(f"   [23단계 방식 - 마크다운 구조] 메타데이터: {page_meta}")
+    for line in modern_excerpt.splitlines():
+        print(f"      {line}")
 else:
     print("[오류] 마크다운 추출 결과가 비어 있습니다.")
     raise SystemExit(1)
@@ -138,7 +206,7 @@ else:
     )
 
 retriever = vectorstore.as_retriever(search_kwargs={"k": 4})
-prompt_template = build_rag_prompt_template(
+prompt_template = ru.build_rag_prompt_template(
     "다음 마크다운 구조 기반 전자정부 UI/UX 가이드라인 문맥"
 )
 
@@ -154,7 +222,7 @@ print("\n4) 최신 구조 청킹 RAG 질의응답 확인")
 for query in sample_queries:
     print(f"\n질문: {query}")
     retrieved_docs = retriever.invoke(query)
-    context_text = format_docs_for_context(retrieved_docs)
+    context_text = ru.format_docs_for_context(retrieved_docs)
     prompt_messages = prompt_template.format_messages(
         context=context_text,
         question=query,
