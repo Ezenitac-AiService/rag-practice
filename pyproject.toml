@@ -33,4 +33,5 @@ dev = [
 pythonpath = ["."]
 markers = [
     "integration: live external LLM/API integration tests",
+    "live_llm: live end-to-end RAG groundedness tests calling configured Groq/Ollama",
 ]

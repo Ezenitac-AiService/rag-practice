@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.0",
+  "description": "Sanitized real workspace RAG responses for deterministic offline Triad groundedness replay.",
+  "cases": [
+    {
+      "id": "car_price_toyota_rav4",
+      "domain": "tabular",
+      "query": "도요타 RAV4 가격은 얼마인가요?",
+      "context_excerpt": "제조사: 도요타 | 모델: RAV4 | 가격(만원): 4086000\n제조사: 도요타 | 모델: RAV4 | 가격(만원): 6792000",
+      "answer": "제공된 차량 가격표에 따르면 도요타 RAV4 모델은 4086000만원과 6792000만원 두 가지 가격으로 등록되어 있습니다.",
+      "required_facts": ["도요타", "RAV4", "4086000", "6792000"],
+      "is_refusal": false,
+      "upgrade_hint": "21번/22번 표 데이터 RAG 또는 54번 메타데이터 필터링 단계를 점검하세요."
+    },
+    {
+      "id": "sample_md_cabernet_pairing",
+      "domain": "uploaded_docs",
+      "query": "카베르네 소비뇽과 잘 어울리는 음식은 무엇인가요?",
+      "context_excerpt": "카베르네 소비뇽 (Cabernet Sauvignon): 풍부한 탄닌과 바디감으로 스테이크, 양갈비와 잘 어울립니다.",
+      "answer": "카베르네 소비뇽은 풍부한 탄닌과 바디감을 지녀 스테이크와 양갈비 요리에 잘 어울립니다.",
+      "required_facts": ["카베르네 소비뇽", "스테이크", "양갈비"],
+      "is_refusal": false,
+      "upgrade_hint": "44번 마크다운 헤더 분할 및 업로드 문서 RAG 단계를 점검하세요."
+    },
+    {
+      "id": "wine_wiki_cross_lingual_steak",
+      "domain": "cross_lingual",
+      "query": "스테이크와 어울리는 레드 와인 품종을 알려주세요",
+      "context_excerpt": "Wine and food pairing / Cabernet Sauvignon: Full-bodied red wines such as Cabernet Sauvignon pair well with grilled steak and lamb due to their firm tannins.",
+      "answer": "제공된 위키 문서에 따르면 풍부한 탄닌을 가진 Cabernet Sauvignon 같은 풀바디 레드 와인이 스테이크(steak)와 잘 어울립니다.",
+      "required_facts": ["Cabernet Sauvignon", "steak"],
+      "is_refusal": false,
+      "upgrade_hint": "52번 영문 위키 크로스링구얼 RAG 및 BAAI/bge-m3 다국어 검색 설정을 점검하세요."
+    },
+    {
+      "id": "out_of_scope_mars_rover_refusal",
+      "domain": "tabular",
+      "query": "화성 탐사선 퍼서비어런스의 발사 비용은 얼마인가요?",
+      "context_excerpt": "제조사: 도요타 | 모델: RAV4 | 가격(만원): 4086000\n제조사: 현대 | 모델: 아반떼 | 가격(만원): 5631000",
+      "answer": "제공된 문서에서는 화성 탐사선 퍼서비어런스의 발사 비용에 관한 정보를 확인할 수 없습니다.",
+      "required_facts": [],
+      "is_refusal": true,
+      "upgrade_hint": "프롬프트의 근거 제한(Grounding) 및 무응답 거절 규칙을 점검하세요."
+    }
+  ]
+}
