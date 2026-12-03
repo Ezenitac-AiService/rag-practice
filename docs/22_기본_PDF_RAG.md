@@ -65,5 +65,8 @@ uv run python 22_pdf_rag.py
 
 - **기존 `./chroma_db`가 꼬였을 때**: `./chroma_db` 폴더를 삭제하고
   `22_pdf_rag.py`를 재실행
+- **`langchain-community` 경고 출력 시**: 일부 환경에서
+  `PyMuPDFLoader` 관련 `DeprecationWarning`이 보일 수 있으나 답변과
+  `[참고 출처]` 페이지 출력은 정상 동작합니다.
 
 [r1]: 21_엑셀표_RAG.md

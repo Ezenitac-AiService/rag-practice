@@ -140,6 +140,17 @@ def answer_pdf_question(question: str) -> None:
         if result.fallback_used and result.fallback_reason:
             print(f"   [폴백 안내] {result.fallback_reason}")
         print(f"[AI 답변 ({result.provider})]\n{result.content}")
+        # 검색된 청크의 페이지 메타데이터(0부터 시작하므로 +1)를 중복 없이 모아 참고 출처를 표시합니다.
+        # 단, 문서에 정보가 없어 거절("모른다")한 경우에는 오해를 막기 위해 출처를 생략합니다.
+        if "모른다" not in result.content:
+            pages = sorted({
+                int(doc.metadata["page"]) + 1
+                for doc in docs
+                if "page" in doc.metadata
+            })
+            if pages:
+                page_labels = ", ".join(f"{p}페이지" for p in pages)
+                print(f"[참고 출처] {PDF_FILE_PATH} ({page_labels})")
     except RuntimeError as exc:
         print(f"[안내] {exc}")
 

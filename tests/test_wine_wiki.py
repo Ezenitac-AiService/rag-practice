@@ -160,3 +160,39 @@ def test_collect_wine_wiki_changed_only_detects_updates(tmp_path):
     by_title = {a["title"]: a for a in summary.articles}
     assert by_title["Cabernet Sauvignon"]["extract"] == "Updated extract"
     assert by_title["Merlot"]["extract"] == "Unchanged extract"
+
+
+def test_ensure_wine_vectorstore_populated_fills_empty_store(tmp_path):
+    """비어 있는 Chroma 저장소(폴더만 존재하는 경우 포함)에 스냅샷 문서를 자동 색인한다."""
+    from rag_helpers.wine_wiki import ensure_wine_vectorstore_populated
+
+    snap = tmp_path / "wine.json"
+    save_wine_wiki_snapshot(
+        [
+            {
+                "title": "Malbec",
+                "url": "https://en.wikipedia.org/wiki/Malbec",
+                "extract": "Malbec pairs well with steak and grilled meats.",
+                "fetched_at": "2026-12-03T00:00:00Z",
+            }
+        ],
+        snap,
+    )
+
+    class _MemStore:
+        def __init__(self):
+            self.docs = []
+
+        def get(self, limit=1):
+            return {"ids": ["id1"] if self.docs else []}
+
+        def add_documents(self, docs):
+            self.docs.extend(docs)
+
+    store = _MemStore()
+    added_first = ensure_wine_vectorstore_populated(store, snap)
+    added_second = ensure_wine_vectorstore_populated(store, snap)
+    assert added_first == 1
+    assert added_second == 0
+    assert len(store.docs) == 1
+    assert store.docs[0].metadata["source"] == "Malbec"

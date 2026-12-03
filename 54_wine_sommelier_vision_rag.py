@@ -19,8 +19,7 @@ from rag_helpers.rag_utils import (
     format_docs_for_context,
 )
 from rag_helpers.wine_wiki import (
-    articles_to_documents,
-    load_wine_wiki_snapshot,
+    ensure_wine_vectorstore_populated,
 )
 
 # ====================================================================
@@ -97,25 +96,12 @@ def load_wine_retriever():
         model_kwargs={"device": "cpu"},
         encode_kwargs={"normalize_embeddings": True},
     )
-    if os.path.exists(CHROMA_WINE_DIR):
-        vectorstore = Chroma(
-            collection_name=WINE_COLLECTION,
-            embedding_function=embeddings,
-            persist_directory=CHROMA_WINE_DIR,
-        )
-    else:
-        articles = load_wine_wiki_snapshot(WINE_SNAPSHOT_PATH)
-        docs = articles_to_documents(
-            articles,
-            chunk_size=700,
-            chunk_overlap=50,
-        )
-        vectorstore = Chroma.from_documents(
-            documents=docs,
-            embedding=embeddings,
-            collection_name=WINE_COLLECTION,
-            persist_directory=CHROMA_WINE_DIR,
-        )
+    vectorstore = Chroma(
+        collection_name=WINE_COLLECTION,
+        embedding_function=embeddings,
+        persist_directory=CHROMA_WINE_DIR,
+    )
+    ensure_wine_vectorstore_populated(vectorstore, WINE_SNAPSHOT_PATH)
     return vectorstore.as_retriever(search_kwargs={"k": 4})
 
 

@@ -66,5 +66,8 @@ uv run python 23_modern_pdf_rag.py
 
 - **`to_markdown` 관련 오류**: `pyproject.toml`의 `pymupdf>=2.0`
   버전이 설치되어 있는지 `uv sync`로 확인
+- **`RapidOCR` 및 지원 종료 경고**: 텍스트 기반 PDF이므로 코드 내부에서
+  `use_ocr=False` 및 `pymupdf` 직접 로딩을 적용해 별도 OCR 패키지
+  설치나 경고 없이 깔끔하게 실행됩니다.
 
 [r1]: 22_기본_PDF_RAG.md

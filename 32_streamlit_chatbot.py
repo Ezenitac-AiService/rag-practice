@@ -54,13 +54,13 @@ with st.expander(
 
 # st.session_state: 브라우저를 새로고침하기 전까지 대화 내역을
 # 기억하는 Streamlit 세션 저장소입니다.
-if "messages_stage9" not in st.session_state:
-    st.session_state.messages_stage9 = []
+if "messages_stage" not in st.session_state:
+    st.session_state.messages_stage = []
 
 with st.sidebar:
     st.subheader("대화 관리")
     if st.button("대화 기록 초기화"):
-        st.session_state.messages_stage9 = []
+        st.session_state.messages_stage = []
         st.rerun()
     st.info(
         "실습 팁: '전자정부 웹사이트 UI/UX 가이드라인의 주요 "
@@ -69,12 +69,12 @@ with st.sidebar:
     )
 
 # 기존 대화 기록을 화면에 순서대로 출력합니다.
-for msg in st.session_state.messages_stage9:
+for msg in st.session_state.messages_stage:
     with st.chat_message(msg["role"]):
         st.markdown(msg["content"])
 
 if prompt := st.chat_input("질문을 입력하세요..."):
-    st.session_state.messages_stage9.append(
+    st.session_state.messages_stage.append(
         {"role": "user", "content": prompt}
     )
     with st.chat_message("user"):
@@ -91,7 +91,7 @@ if prompt := st.chat_input("질문을 입력하세요..."):
             )
         )
     ]
-    for item in st.session_state.messages_stage9:
+    for item in st.session_state.messages_stage:
         if item["role"] == "user":
             history_messages.append(
                 HumanMessage(content=item["content"])
@@ -120,6 +120,6 @@ if prompt := st.chat_input("질문을 입력하세요..."):
             reply_text = f"응답 생성 중 오류가 발생했습니다: {exc}"
             st.error(reply_text)
 
-    st.session_state.messages_stage9.append(
+    st.session_state.messages_stage.append(
         {"role": "assistant", "content": reply_text}
     )

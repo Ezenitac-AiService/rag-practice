@@ -23,8 +23,7 @@ from rag_helpers.rag_utils import (
 )
 from rag_helpers.tts_service import synthesize_korean_speech
 from rag_helpers.wine_wiki import (
-    articles_to_documents,
-    load_wine_wiki_snapshot,
+    ensure_wine_vectorstore_populated,
 )
 
 # ====================================================================
@@ -110,25 +109,12 @@ def load_shared_resources():
     if not category_store.list_categories():
         category_store.create_category("기본 문서")
 
-    if os.path.exists(CHROMA_WINE_DIR):
-        wine_vs = Chroma(
-            collection_name=WINE_COLLECTION,
-            embedding_function=embeddings,
-            persist_directory=CHROMA_WINE_DIR,
-        )
-    else:
-        articles = load_wine_wiki_snapshot(WINE_SNAPSHOT_PATH)
-        docs = articles_to_documents(
-            articles,
-            chunk_size=700,
-            chunk_overlap=50,
-        )
-        wine_vs = Chroma.from_documents(
-            documents=docs,
-            embedding=embeddings,
-            collection_name=WINE_COLLECTION,
-            persist_directory=CHROMA_WINE_DIR,
-        )
+    wine_vs = Chroma(
+        collection_name=WINE_COLLECTION,
+        embedding_function=embeddings,
+        persist_directory=CHROMA_WINE_DIR,
+    )
+    ensure_wine_vectorstore_populated(wine_vs, WINE_SNAPSHOT_PATH)
     return category_store, wine_vs.as_retriever(
         search_kwargs={"k": 4}
     )

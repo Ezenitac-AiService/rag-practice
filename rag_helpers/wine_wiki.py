@@ -280,3 +280,27 @@ def articles_to_documents(
         )
         all_docs.extend(chunks)
     return filter_non_empty_chunks(all_docs)
+
+
+def ensure_wine_vectorstore_populated(
+    vectorstore,
+    snapshot_path: str | Path,
+    *,
+    chunk_size: int = 700,
+    chunk_overlap: int = 50,
+) -> int:
+    """Populate an empty Wine Wiki Chroma store from the local JSON snapshot."""
+    # 폴더(./chroma_db_wine)만 이미 존재하고 내부 벡터가 0건인 경우에도 검색이 비지 않도록
+    # get(limit=1)으로 실제 저장된 문서 ID가 있는지 확인한 뒤 비어 있으면 스냅샷을 색인합니다.
+    if vectorstore.get(limit=1).get("ids"):
+        return 0
+    articles = load_wine_wiki_snapshot(snapshot_path)
+    docs = articles_to_documents(
+        articles,
+        chunk_size=chunk_size,
+        chunk_overlap=chunk_overlap,
+    )
+    if not docs:
+        return 0
+    vectorstore.add_documents(docs)
+    return len(docs)

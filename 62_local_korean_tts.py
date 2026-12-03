@@ -6,7 +6,10 @@ Measurement.
 from pathlib import Path
 import time
 
-from rag_helpers.tts_service import synthesize_korean_speech
+from rag_helpers.tts_service import (
+    sanitize_text_for_tts,
+    synthesize_korean_speech,
+)
 
 # ====================================================================
 # [62단계] 로컬 한국어 음성 합성(TTS) 모듈화 및 안정화 - 챗봇 연동을
@@ -36,6 +39,13 @@ print("=" * 60)
 OUTPUT_DIR = Path("outputs")
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 OUTPUT_WAV = OUTPUT_DIR / "stage62_korean_sample.wav"
+
+# 0) 마크다운 기호(**), URL, 출처 번호([1])가 TTS 전에 어떻게 정제되는지 눈으로 확인합니다.
+raw_preview = "**[안내]** 전자정부 UI/UX 원칙입니다[1]. 참고: https://example.com"
+cleaned_preview = sanitize_text_for_tts(raw_preview)
+print("\n0) TTS 입력 텍스트 정제(sanitize_text_for_tts) 확인")
+print(f"   - 정제 전: {raw_preview}")
+print(f"   - 정제 후: {cleaned_preview}")
 
 sample_text = (
     "안녕하세요! 저는 인터넷 연결이나 유료 클라우드 API 없이 "
