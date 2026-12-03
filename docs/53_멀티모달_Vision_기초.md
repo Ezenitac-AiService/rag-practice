@@ -3,6 +3,17 @@
 실습 파일: `53_vision_base.py`, 사용 자료:
 `data/samples/sample_food.jpg`
 
+```mermaid
+flowchart LR
+    A["음식 사진 (sample_food.jpg)"] --> B["Pillow 리사이징 (1024px 이하 JPEG)"]
+    B --> C["Base64 인코딩 (4MB 제한 방어)"]
+    C --> D{"2-way Vision 모델 호출"}
+    D -->|"1순위"| E["Groq Vision (qwen3.8-27b)"]
+    D -->|"폴백"| F["로컬 Ollama (gemma4:e4b)"]
+    E --> G["음식 종류 및 특징 분석 텍스트"]
+    F --> G
+```
+
 ## 앞 단계에서 이어받는 것
 
 [52. Wine Wiki 교차언어 웹 RAG][r1]까지는 글자(텍스트)만

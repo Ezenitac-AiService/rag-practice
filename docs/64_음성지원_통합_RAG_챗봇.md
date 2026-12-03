@@ -4,6 +4,16 @@
 `./chroma_db_categories`, `./chroma_db_wine`,
 `data/wine_wiki_articles.json`
 
+```mermaid
+flowchart TD
+    A["사이드바 모드 선택 (Streamlit UI)"] --> B{"실행 모드 분기"}
+    B -->|"카테고리 문서 RAG (44단계)"| C["6종 다중 포맷 업로드 + CategoryVectorStore 검색"]
+    B -->|"음식 사진 소믈리에 (54단계)"| D["음식 사진 2-way Vision + Wine Wiki 검색"]
+    C --> E["2-way LLM (근거 기반 답변 + 출처 / 범위 밖 거절)"]
+    D --> E
+    E --> F["텍스트 출력 + 자동 한국어 음성 st.audio (62단계)"]
+```
+
 ## 앞 단계에서 이어받는 것
 
 [63. 음성 지원 기본 웹 챗봇][r1]의 음성 합성 UI에 `44`단계(다중 포맷

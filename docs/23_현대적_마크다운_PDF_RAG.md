@@ -3,6 +3,14 @@
 실습 파일: `23_modern_pdf_rag.py`, 사용 자료:
 `전자정부웹사이트UIUX가이드라인.pdf`
 
+```mermaid
+flowchart LR
+    A["원본 PDF"] --> B["PyMuPDF 2.x 마크다운 변환 (제목/표 구조 보존)"]
+    B --> C["헤더 기반 분할 (MarkdownHeaderTextSplitter)"]
+    C --> D["Chroma DB 저장 (./chroma_db_modern)"]
+    D --> E["장/절 출처가 살아 있는 고품질 Q&A"]
+```
+
 ## 앞 단계에서 이어받는 것
 
 [22. 기본 PDF RAG][r1]에서는 PDF를 일반 텍스트로만 추출해 제목과 표

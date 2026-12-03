@@ -3,6 +3,14 @@
 실습 파일: `62_local_korean_tts.py`, 출력 파일:
 `outputs/stage62_korean_sample.wav`
 
+```mermaid
+flowchart LR
+    A["LLM 텍스트 답변 (마크다운 / URL 포함)"] --> B["텍스트 정제 (sanitize_text_for_tts)"]
+    B --> C["공용 캐시 TTS 엔진 (tts_service.py)"]
+    C --> D["메모리 내 16-bit WAV 바이트 반환"]
+    D --> E["합성 속도 (RTF) 검증"]
+```
+
 ## 앞 단계에서 이어받는 것
 
 [61. 로컬 한국어 TTS 기초][r1]의 단순 합성을 웹 챗봇에 연결하려면

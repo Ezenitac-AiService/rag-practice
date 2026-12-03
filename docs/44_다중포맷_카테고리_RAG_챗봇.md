@@ -3,6 +3,15 @@
 실습 파일: `44_multiformat_rag_chatbot.py`, 사용 자료: `data/samples/`
 등 6종 포맷
 
+```mermaid
+flowchart LR
+    A["다중 포맷 파일 업로드 (6종 지원)"] --> B["parse_uploaded_bytes 통합 파서 (43단계)"]
+    B --> C["CategoryVectorStore 영구 저장 (42단계)"]
+    D["질문 입력"] --> E["카테고리 검색 + 2-way LLM"]
+    C --> E
+    E --> F["출처 포함 답변 (미지원 포맷 안전 안내)"]
+```
+
 ## 앞 단계에서 이어받는 것
 
 [43. 다중 포맷 문서 파싱 기초][r1]에서 확인한 포맷별 파싱 로직을

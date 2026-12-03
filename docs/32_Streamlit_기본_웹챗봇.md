@@ -2,6 +2,18 @@
 
 실습 파일: `32_streamlit_chatbot.py`
 
+```mermaid
+sequenceDiagram
+    participant U as 사용자 브라우저
+    participant S as Streamlit (session_state)
+    participant L as 2-way LLM (rag_helpers)
+    U->>S: 채팅 입력
+    S->>S: 누적 대화를 Human/AIMessage로 변환
+    S->>L: invoke_with_fallback 호출 (Groq -> Ollama)
+    L-->>S: AI 답변 반환
+    S-->>U: 채팅창 표시 및 세션 상태 저장
+```
+
 ## 앞 단계에서 이어받는 것
 
 [31. Streamlit 웹 채팅 UI 기초][r1]에서 대화 기록을 유지하는 웹 채팅

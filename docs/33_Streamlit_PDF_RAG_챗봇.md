@@ -3,6 +3,15 @@
 실습 파일: `33_streamlit_rag_chatbot.py`, 사용 자료:
 `전자정부웹사이트UIUX가이드라인.pdf` (`./chroma_db_modern`)
 
+```mermaid
+flowchart LR
+    A["사전 구축 Chroma DB (23단계 ./chroma_db_modern)"] --> B["@st.cache_resource 1회 로드"]
+    C["웹 사용자 질문"] --> D["관련 문서 청크 검색"]
+    B --> D
+    D --> E["2-way LLM (근거 기반 프롬프트)"]
+    E --> F["웹 답변 및 출처 표시"]
+```
+
 ## 앞 단계에서 이어받는 것
 
 [32. Streamlit 기본 웹 챗봇][r1]은 일반 대화만 가능했습니다. 이제

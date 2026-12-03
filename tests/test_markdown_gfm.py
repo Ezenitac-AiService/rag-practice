@@ -4,7 +4,15 @@ import re
 from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
-MARKDOWN_FILES = [ROOT_DIR / "README.md", *sorted((ROOT_DIR / "docs").glob("*.md"))]
+DOC_FILES = sorted((ROOT_DIR / "docs").glob("*.md"))
+MARKDOWN_FILES = [ROOT_DIR / "README.md", *DOC_FILES]
+
+SUPPORTED_MERMAID_HEADERS = ("flowchart LR", "flowchart TD", "sequenceDiagram")
+HTML_TAG_RE = re.compile(r"<[/a-zA-Z][^>]*>")
+# 플로우차트 노드/엣지 라벨에 공백·특수문자 포함 시 큰따옴표 누락 탐지 패턴
+UNQUOTED_RECT_LABEL_RE = re.compile(r"\b[A-Za-z0-9_]+\[(?![\"\[])[^\]]*[\s()/:&][^\]]*\]")
+UNQUOTED_DIAMOND_LABEL_RE = re.compile(r"\b[A-Za-z0-9_]+\{(?!\")[^}]*[\s()/:&][^}]*\}")
+UNQUOTED_EDGE_LABEL_RE = re.compile(r"\|(?!\")[^|\n]*[\s()/:&][^|\n]*\|")
 
 # 코드 펜스 시작/종료 패턴 (들여쓰기, 백틱/물결표 3개 이상)
 FENCE_RE = re.compile(r"^(\s*)(`{3,}|~{3,})(.*)$")
@@ -70,9 +78,94 @@ def _scan_markdown_file(path: Path) -> list[str]:
 
 
 def test_markdown_files_exist() -> None:
-    """README.md와 docs/*.md 교안 파일이 모두 존재하는지 확인한다."""
+    """README.md와 docs/*.md 25개 교안 파일이 모두 존재하는지 확인한다."""
     assert (ROOT_DIR / "README.md").is_file()
-    assert len(list((ROOT_DIR / "docs").glob("*.md"))) >= 25
+    assert len(DOC_FILES) == 25
+
+
+def _validate_intro_mermaid(path: Path) -> list[str]:
+    """단일 교안 문서(docs/*.md)의 도입부 Mermaid 도표 계약 준수 여부를 검증한다."""
+    errors: list[str] = []
+    lines = path.read_text(encoding="utf-8").splitlines()
+
+    # 첫 비어있지 않은 줄은 H1 제목이어야 함
+    first_non_empty = next((ln for ln in lines if ln.strip()), "")
+    if not first_non_empty.startswith("# "):
+        errors.append("문서 시작이 `# ` H1 제목이 아님")
+        return errors
+
+    # 첫 `## ` 섹션 헤딩 위치 탐색
+    first_h2_idx = next((i for i, ln in enumerate(lines) if ln.startswith("## ")), None)
+    if first_h2_idx is None:
+        errors.append("`## ` 섹션 헤딩을 찾을 수 없음")
+        return errors
+
+    intro_lines = lines[:first_h2_idx]
+    mermaid_blocks: list[tuple[int, list[str]]] = []
+    idx = 0
+    while idx < len(intro_lines):
+        line = intro_lines[idx]
+        if line.strip().startswith("```mermaid"):
+            if line != "```mermaid":
+                errors.append(f"L{idx + 1}: 여는 펜스는 들여쓰기 없는 ` ```mermaid `여야 함")
+            close_idx = None
+            for j in range(idx + 1, len(intro_lines)):
+                if intro_lines[j].strip() == "```":
+                    if intro_lines[j] != "```":
+                        errors.append(f"L{j + 1}: 닫는 펜스는 들여쓰기 없는 ` ``` `여야 함")
+                    close_idx = j
+                    break
+            if close_idx is None:
+                errors.append(f"L{idx + 1}: 첫 `## ` 헤딩 이전에 Mermaid 펜스가 닫히지 않음")
+                break
+            mermaid_blocks.append((idx + 1, intro_lines[idx + 1 : close_idx]))
+            idx = close_idx + 1
+            continue
+        idx += 1
+
+    if len(mermaid_blocks) != 1:
+        errors.append(f"첫 `## ` 헤딩 이전에 도입부 `mermaid` 블록이 정확히 1개여야 함 (현재 {len(mermaid_blocks)}개)")
+        return errors
+
+    start_line, body = mermaid_blocks[0]
+    non_empty_body = [ln.strip() for ln in body if ln.strip()]
+    if not non_empty_body:
+        errors.append(f"L{start_line}: Mermaid 블록 본문이 비어 있음")
+        return errors
+
+    header = non_empty_body[0]
+    if header not in SUPPORTED_MERMAID_HEADERS:
+        errors.append(
+            f"L{start_line}: 지원하지 않는 Mermaid 헤더 `{header}` (허용: {', '.join(SUPPORTED_MERMAID_HEADERS)})"
+        )
+
+    for offset, raw_ln in enumerate(body, start=1):
+        ln_no = start_line + offset
+        stripped = raw_ln.strip()
+        if not stripped or stripped.startswith("%%"):
+            continue
+        if HTML_TAG_RE.search(stripped):
+            errors.append(f"L{ln_no}: Mermaid 라벨 내 HTML 태그 금지: {stripped}")
+        if header.startswith("flowchart"):
+            if UNQUOTED_RECT_LABEL_RE.search(stripped):
+                errors.append(f"L{ln_no}: 사각 노드 라벨은 큰따옴표(`[\"...\"]`)로 감싸야 함: {stripped}")
+            if UNQUOTED_DIAMOND_LABEL_RE.search(stripped):
+                errors.append(f"L{ln_no}: 마름모 노드 라벨은 큰따옴표(`{{\"...\"}}`)로 감싸야 함: {stripped}")
+            if UNQUOTED_EDGE_LABEL_RE.search(stripped):
+                errors.append(f"L{ln_no}: 엣지 라벨은 큰따옴표(`|\"...\"|`)로 감싸야 함: {stripped}")
+
+    return errors
+
+
+def test_docs_intro_mermaid_diagrams() -> None:
+    """모든 docs/*.md 교안 첫 도입부에 유효한 Mermaid 도표가 배치되어 있는지 검증한다."""
+    all_errors: list[str] = []
+    for doc_path in DOC_FILES:
+        rel_path = doc_path.relative_to(ROOT_DIR)
+        for err in _validate_intro_mermaid(doc_path):
+            all_errors.append(f"{rel_path}:{err}")
+
+    assert not all_errors, "교안 도입부 Mermaid 도표 계약 위반:\n" + "\n".join(all_errors)
 
 
 def test_markdown_gfm_korean_rendering() -> None:

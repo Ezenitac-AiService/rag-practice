@@ -2,6 +2,14 @@
 
 실습 파일: `15_vector_db.py`, 사용 자료: `car_prices.xlsx`
 
+```mermaid
+flowchart LR
+    A["자동차 가격표 (car_prices.xlsx)"] --> B["행별 문장 변환 및 bge-m3 임베딩"]
+    B --> C["FAISS 벡터 DB 저장 (./faiss_car_prices)"]
+    D["사용자 검색 질의"] --> E["FAISS 유사도 검색 (Top-k=3)"]
+    C --> E
+```
+
 ## 앞 단계에서 이어받는 것
 
 [14. 코사인 유사도 계산][r1]에서 벡터 내적으로 유사한 문장을 찾는

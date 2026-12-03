@@ -3,6 +3,14 @@
 실습 파일: `42_category_rag_chatbot.py`, 저장 경로:
 `./chroma_db_categories`
 
+```mermaid
+flowchart LR
+    A["사이드바 카테고리 생성 및 선택"] --> B["CategoryVectorStore 영구 저장 (./chroma_db_categories)"]
+    C["사용자 질문"] --> D["선택된 카테고리 컬렉션 한정 검색"]
+    B --> D
+    D --> E["2-way LLM 답변 (타 카테고리 섞임 방지)"]
+```
+
 ## 앞 단계에서 이어받는 것
 
 [41. 영구 카테고리 컬렉션 기초][r1]에서 익힌 컬렉션 분리·중복 교체

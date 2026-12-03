@@ -2,6 +2,15 @@
 
 실습 파일: `34_web_doc_upload_rag.py`
 
+```mermaid
+flowchart LR
+    A["브라우저 파일 업로드 (st.file_uploader)"] --> B["텍스트 파싱 및 청킹"]
+    B --> C["세션 전용 임시 FAISS 인덱스 (st.session_state)"]
+    D["사용자 질문"] --> E["임시 FAISS 검색 + 2-way LLM"]
+    C --> E
+    E --> F["답변 생성 (새로고침 시 인덱스 초기화)"]
+```
+
 ## 앞 단계에서 이어받는 것
 
 [33. Streamlit PDF RAG 챗봇][r1]은 미리 정해진 PDF만 검색했습니다.

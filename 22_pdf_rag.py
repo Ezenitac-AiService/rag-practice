@@ -7,15 +7,17 @@ import dotenv
 from langchain_chroma import Chroma
 from langchain_community.document_loaders import PyMuPDFLoader
 from langchain_huggingface import HuggingFaceEmbeddings
-from langchain_text_splitters import RecursiveCharacterTextSplitter
+from langchain_text_splitters import RecursiveCharacterTextSplitter as RCTS
 
 from rag_helpers.llm_provider import invoke_with_fallback
-from rag_helpers.rag_utils import (
-    build_rag_prompt_template,
-    filter_non_empty_chunks,
-    format_docs_for_context,
-    validate_file_exists,
-)
+# from rag_helpers.rag_utils import (
+#     build_rag_prompt_template,
+#     filter_non_empty_chunks,
+#     format_docs_for_context,
+#     validate_file_exists,
+# )
+
+from rag_helpers import rag_utils as ru
 
 # ====================================================================
 # [22단계] 기본 PDF 문서 대화형 Q&A RAG 시스템 (캡스톤 2)
@@ -57,7 +59,7 @@ CHROMA_DB_DIR = "./chroma_db"
 
 # 2. PDF 원본 파일 존재 여부 확인
 try:
-    validate_file_exists(PDF_FILE_PATH)
+    ru.validate_file_exists(PDF_FILE_PATH)
 except FileNotFoundError as exc:
     print(f"\n[오류] {exc}")
     raise SystemExit(1)
@@ -88,11 +90,11 @@ else:
     # RecursiveCharacterTextSplitter로 약 700자씩 나눕니다.
     loader = PyMuPDFLoader(PDF_FILE_PATH)
     raw_docs = loader.load()
-    splitter = RecursiveCharacterTextSplitter(
+    splitter = RCTS(
         chunk_size=700,
         chunk_overlap=50,
     )
-    splits = filter_non_empty_chunks(
+    splits = ru.filter_non_empty_chunks(
         splitter.split_documents(raw_docs)
     )
     if not splits:
@@ -112,7 +114,7 @@ else:
 # 5. 검색기(Retriever: 질문과 가장 비슷한 상위 4개 청크 추출)와
 # 프롬프트 템플릿 생성
 retriever = vectorstore.as_retriever(search_kwargs={"k": 4})
-prompt_template = build_rag_prompt_template(
+prompt_template = ru.build_rag_prompt_template(
     "다음 전자정부 UI/UX 가이드라인 문맥"
 )
 
@@ -121,7 +123,7 @@ def answer_pdf_question(question: str) -> None:
     """Retrieve relevant PDF chunks and print a grounded answer."""
     # 검색된 문서 조각들을 문맥 문자열로 합쳐 프롬프트에 넣습니다.
     docs = retriever.invoke(question)
-    context_text = format_docs_for_context(docs)
+    context_text = ru.format_docs_for_context(docs)
     prompt_messages = prompt_template.format_messages(
         context=context_text,
         question=question,

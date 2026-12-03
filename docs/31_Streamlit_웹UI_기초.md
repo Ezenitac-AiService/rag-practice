@@ -2,6 +2,17 @@
 
 실습 파일: `31_streamlit_ui_base.py`
 
+```mermaid
+sequenceDiagram
+    participant U as 사용자 브라우저
+    participant S as Streamlit 화면
+    participant M as session_state.messages
+    U->>S: st.chat_input으로 메시지 입력
+    S->>M: 대화 목록에 사용자 메시지 저장
+    S->>M: LLM 없이 에코(메아리) 응답 저장
+    M-->>S: 화면 재실행(rerun) 시 전체 대화 다시 표시
+```
+
 ## 앞 단계에서 이어받는 것
 
 [23. 현대적 마크다운 PDF RAG][r1]까지 터미널(CLI)에서 RAG를

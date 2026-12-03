@@ -3,6 +3,14 @@
 실습 파일: `61_local_korean_tts_base.py`, 출력 파일:
 `outputs/stage61_korean_base.wav`
 
+```mermaid
+flowchart LR
+    A["한국어 입력 문장"] --> B["Supertonic ONNX 로컬 TTS (CPU)"]
+    C["화자 스타일 선택 (M1~M5 / F1~F5)"] --> B
+    B --> D["음성 파일 저장 (.wav)"]
+    D --> E["OS 기본 오디오 재생 (winsound / aplay)"]
+```
+
 ## 앞 단계에서 이어받는 것
 
 [54. 음식 사진 와인 소믈리에 RAG][r1]까지 텍스트·이미지 RAG를

@@ -3,6 +3,14 @@
 실습 파일: `52_wine_wiki_rag.py`, 사용 자료:
 `data/wine_wiki_articles.json`, `./chroma_db_wine`
 
+```mermaid
+flowchart LR
+    A["한국어 질문 (와인 추천)"] --> B["영구 Wine Wiki Chroma 검색 (./chroma_db_wine)"]
+    B --> C["영문 근거 문서 + Wikipedia 출처 URL"]
+    C --> D["2-way LLM 요약 및 한국어 번역"]
+    D --> E["한국어 와인 추천 답변 + 출처 링크"]
+```
+
 ## 앞 단계에서 이어받는 것
 
 [51. 영문 위키 & 교차언어 검색 기초][r1]에서 한국어 질문으로 영문 위키

@@ -3,6 +3,15 @@
 실습 파일: `22_pdf_rag.py`, 사용 자료:
 `전자정부웹사이트UIUX가이드라인.pdf`
 
+```mermaid
+flowchart LR
+    A["원본 PDF (전자정부 UI/UX 가이드라인)"] --> B["PyMuPDFLoader 일반 텍스트 추출"]
+    B --> C["겹침 청킹 및 Chroma DB 영구 저장 (./chroma_db)"]
+    D["터미널 대화형 질문"] --> E["유사 청크 검색 + 2-way LLM"]
+    C --> E
+    E --> F["답변 및 페이지 출처 출력"]
+```
+
 ## 앞 단계에서 이어받는 것
 
 [21. 엑셀 표 데이터 RAG][r1]에서 표 데이터 RAG를 완성했습니다. 이제

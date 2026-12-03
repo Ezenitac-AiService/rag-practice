@@ -3,6 +3,15 @@
 실습 파일: `21_tabular_rag.py`, 사용 자료: `car_prices.xlsx`,
 `./faiss_car_prices`
 
+```mermaid
+flowchart LR
+    A["사용자 질문"] --> C["Top-k 차량 정보 검색"]
+    B["FAISS 벡터 DB (15단계 ./faiss_car_prices)"] --> C
+    C --> D["근거 문맥 + 프롬프트 조립"]
+    D --> E["공용 2-way LLM (rag_helpers)"]
+    E --> F["근거 기반 답변 (범위 밖 거절)"]
+```
+
 ## 앞 단계에서 이어받는 것
 
 [15. FAISS 벡터 DB][r1]에서 `car_prices.xlsx`를 벡터 DB로

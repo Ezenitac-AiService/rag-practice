@@ -3,6 +3,15 @@
 실습 파일: `54_wine_sommelier_vision_rag.py`, 사용 자료:
 `data/samples/sample_food.jpg`, `./chroma_db_wine`
 
+```mermaid
+flowchart LR
+    A["업로드 사진"] --> B["이미지 전처리 + 2-way Vision (53단계)"]
+    B --> C{"음식 사진 여부 판별"}
+    C -->|"비음식 사진"| D["정중한 분석 거절 안내"]
+    C -->|"음식 사진"| E["Wine Wiki Chroma 검색 (52단계)"]
+    E --> F["2-way LLM 와인 페어링 추천 + 출처"]
+```
+
 ## 앞 단계에서 이어받는 것
 
 [53. 멀티모달 Vision 기초][r1]에서 이미지를 분석하는 2-way Vision
