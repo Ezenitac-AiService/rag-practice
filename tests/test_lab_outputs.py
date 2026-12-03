@@ -51,6 +51,48 @@ def test_step_31_echo_ui_interaction() -> None:
     assert any("에코 응답 #1" in r and "출력 검증 테스트" in r for r in replies)
 
 
+def test_step_33_self_evaluation_expander_offline_presets() -> None:
+    """33단계 접이식 자가 평가 패널이 오프라인 정상/환각 프리셋을 RAG Triad로 진단한다."""
+    at = AppTest.from_file(str(ROOT_DIR / "33_streamlit_rag_chatbot.py"), default_timeout=60).run()
+    assert not at.exception
+
+    # 1) 기본 '정상 근거 답변 예시' 평가 실행
+    at.button(key="run_self_eval_btn").click().run()
+    assert not at.exception
+    assert any("통과" in s.value for s in at.success)
+
+    # 2) '환각(숫자 왜곡) 실패 예시' 선택 후 실패 진단 확인
+    at.selectbox(key="self_eval_preset").select("환각(숫자 왜곡) 실패 예시").run()
+    at.button(key="run_self_eval_btn").click().run()
+    assert not at.exception
+    assert any("Groundedness" in e.value and "개선 안내" in e.value for e in at.error)
+
+    # 3) '범위 밖 질문 거절 예시' 선택 후 통과 확인
+    at.selectbox(key="self_eval_preset").select("범위 밖 질문 거절 예시").run()
+    at.button(key="run_self_eval_btn").click().run()
+    assert not at.exception
+    assert any("통과" in s.value for s in at.success)
+
+    # 4) '최근 채팅 답변 직접 점검' 세션 상태 연동 + 빈 키워드 가드 + 대화 초기화 동기화 확인
+    at.session_state["latest_rag_turn"] = {
+        "context": "전자정부 웹사이트 UI/UX 가이드라인은 일관된 탐색 구조를 권장합니다.",
+        "answer": "가이드라인은 일관된 탐색 구조를 권장합니다.",
+    }
+    at.run()
+    at.selectbox(key="self_eval_preset").select("최근 채팅 답변 직접 점검").run()
+    at.text_input(key="self_eval_facts_input").set_value("").run()
+    at.button(key="run_self_eval_btn").click().run()
+    assert any("1개 이상" in w.value for w in at.warning)
+
+    at.text_input(key="self_eval_facts_input").set_value("일관, 탐색 구조").run()
+    at.button(key="run_self_eval_btn").click().run()
+    assert any("통과" in s.value for s in at.success)
+
+    at.button(key="clear_chat_history_btn").click().run()
+    assert not at.exception
+    assert at.session_state["latest_rag_turn"] is None
+
+
 def test_step_12_chunking_cli_shows_pages_chunks_and_overlap() -> None:
     """12단계 CLI 출력이 PDF 페이지 수, 청크 수, 동일 페이지 겹침(Overlap)을 실제로 보여준다."""
     proc = subprocess.run(

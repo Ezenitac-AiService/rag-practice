@@ -125,6 +125,9 @@ for query in queries:
 
     # (3) Generation(생성): temperature=0.0으로 창의성을 낮춰 사실
     # 기반의 일관된 답변을 생성합니다.
+    # [참고] 엑셀 원본 표에는 4086000처럼 쉼표 없는 숫자가 들어 있지만,
+    # LLM은 읽기 편하도록 4,086,000만원처럼 천 단위 쉼표를 붙여 답할 수 있습니다.
+    # 표기 형식만 다를 뿐 동일한 근거 수치입니다.
     try:
         result = invoke_with_fallback(
             prompt_messages,
