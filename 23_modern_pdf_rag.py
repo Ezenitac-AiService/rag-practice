@@ -76,22 +76,28 @@ print(
     f"{PDF_FILE_PATH}"
 )
 with pymupdf.open(PDF_FILE_PATH) as pdf_doc:
-    # 텍스트 기반 PDF이므로 use_ocr=False로 불필요한 RapidOCR 설치 경고를 끕니다.
-    # page_chunks=True를 사용하면 페이지별 마크다운과 전체 문서를 한 번에 얻을 수 있습니다.
+    # 1) 텍스트가 이미 들어 있는 PDF이므로 OCR(이미지 글자 인식) 검사를 끕니다(use_ocr=False).
+    #    이렇게 하면 훈련생 PC에 RapidOCR이 없어도 불필요한 설치 경고 문구가 뜨지 않습니다.
+    # 2) page_chunks=True를 주면 전체 문자열 대신 페이지별 정보 딕셔너리 리스트를 돌려줍니다.
+    #    덕분에 뒤에서 "몇 페이지에 표가 있는지" 정확히 찾아 22단계와 1:1 비교할 수 있습니다.
     page_items = pdf_doc.to_markdown(page_chunks=True, use_ocr=False)
+    # 각 페이지 딕셔너리에서 마크다운 본문("text")만 뽑아 리스트로 모읍니다.
     page_markdowns = [item["text"] for item in page_items]
+    # 빈 페이지는 건너뛰고(if text.strip()), 페이지 사이를 빈 줄 2개(\n\n)로 이어 전체 마크다운을 만듭니다.
     markdown_text = "\n\n".join(
         text for text in page_markdowns if text.strip()
     )
 
     # 비교를 위해 22단계 방식(단순 텍스트 추출 + 글자 수 분할)도 함께 실행합니다.
-    # langchain-community PyMuPDFLoader 대신 pymupdf를 직접 사용해 DeprecationWarning을 없앱니다.
+    # 구버전 경고(DeprecationWarning)가 뜨는 langchain-community PyMuPDFLoader 대신,
+    # 이미 열어 둔 pymupdf 객체에서 페이지별 일반 텍스트(get_text("text"))를 직접 뽑아 Document로 감쌉니다.
     total_pages = len(pdf_doc)
     baseline_docs = [
         Document(
             page_content=page.get_text("text"),
             metadata={
                 "source": PDF_FILE_PATH,
+                # 파이썬 인덱스는 0부터 시작하므로 1페이지는 page=0으로 기록됩니다.
                 "page": idx,
                 "total_pages": total_pages,
             },
@@ -120,6 +126,8 @@ print(
     f"메타데이터: {baseline_chunks[0].metadata}"
 )
 if modern_chunks:
+    # 표지처럼 제목(#, ##)이 없는 첫 청크(인덱스 0)는 메타데이터가 {}로 비어 있을 수 있습니다.
+    # select_sample_metadata_chunk()는 실제로 제목 메타데이터(h1/h2/h3)가 채워진 첫 청크를 찾아 줍니다.
     sample_idx, sample_modern = ru.select_sample_metadata_chunk(modern_chunks)
     print(
         f"   - 23단계 구조 청크 수: {len(modern_chunks)}개 | 샘플 "
@@ -128,20 +136,25 @@ if modern_chunks:
     if not sample_modern.metadata:
         print("   [안내] 추출된 제목 메타데이터가 없어 기본 청크로 표시했습니다.")
 
-    # 표(| ... |)가 포함된 동일 페이지를 찾아 두 방식의 추출 결과를 나란히 비교합니다.
+    # 표(| ... |)가 포함된 동일 페이지를 찾아 두 방식의 추출 차이를 나란히 비교합니다.
+    # find_first_table_page_index()는 표가 있으면 0부터 시작하는 페이지 번호(정수)를, 없으면 None을 반환합니다.
     table_idx = ru.find_first_table_page_index(page_markdowns)
     if table_idx is not None:
         target_idx = table_idx
+        # 사람 눈으로 보는 페이지 번호는 1부터 시작하므로 출력 시 target_idx + 1을 표시합니다.
         print(f"\n   [표(테이블) 포함 {target_idx + 1}페이지 실제 추출 비교]")
     else:
+        # 표가 전혀 없는 PDF라도 오류가 나지 않도록 1페이지(인덱스 0)로 안전하게 폴백합니다.
         target_idx = 0
         print("\n   [참고] 표가 포함된 페이지가 없어 1페이지 기준으로 비교합니다.")
 
+    # 선택된 비교 대상 페이지 자체를 헤더 기준으로 나누어 해당 페이지의 제목 메타데이터를 확인합니다.
     page_md_chunks = ru.split_markdown_with_headers(
         page_markdowns[target_idx],
         chunk_size=700,
         chunk_overlap=50,
     )
+    # 페이지 안에 제목이 없어 메타데이터가 비어 있으면 전체 문서에서 찾은 대표 메타데이터로 보완합니다.
     page_meta = (
         ru.select_sample_metadata_chunk(page_md_chunks)[1].metadata
         if page_md_chunks
@@ -150,6 +163,8 @@ if modern_chunks:
     if not page_meta:
         page_meta = sample_modern.metadata
 
+    # 터미널 화면이 길어지지 않도록 각 방식의 본문을 최대 10줄·400자 이내로 발췌합니다.
+    # 23단계는 표(|) 시작 줄부터 우선 보여 주어 행·열 구조가 살아 있음을 바로 확인할 수 있게 합니다.
     baseline_excerpt = ru.format_comparison_excerpt(
         baseline_docs[target_idx].page_content,
         max_lines=10,
@@ -167,6 +182,7 @@ if modern_chunks:
         f"   [22단계 방식 - 일반 텍스트] 메타데이터: "
         f"{baseline_docs[target_idx].metadata}"
     )
+    # 발췌 문자열을 줄 단위로 나누어(splitlines) 앞쪽에 들여쓰기를 맞춰 출력합니다.
     for line in baseline_excerpt.splitlines():
         print(f"      {line}")
 

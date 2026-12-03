@@ -119,24 +119,41 @@ def build_wine_pairing_prompt_template() -> ChatPromptTemplate:
 
 def select_sample_metadata_chunk(chunks: list[Document]) -> tuple[int, Document]:
     """Select the first chunk with non-empty metadata, falling back to index 0."""
+    # 빈 리스트가 들어오면 인덱스 접근 시 오류가 나므로, 먼저 친절한 한국어 안내로 방어합니다.
     if not chunks:
         raise ValueError("비교할 청크 목록이 비어 있습니다.")
 
-    # 표지처럼 제목(#, ##, ###)이 없는 첫 청크({})를 건너뛰고 실제 메타데이터가 있는 청크를 찾습니다.
+    # enumerate()는 리스트의 (순서 번호, 원소) 쌍을 차례로 꺼내 줍니다.
+    # 표지처럼 제목(#, ##, ###)이 없는 첫 청크({})는 건너뛰고,
+    # metadata 딕셔너리에 값이 들어 있는(True) 첫 번째 청크와 그 위치 번호를 튜플(idx, chunk)로 반환합니다.
     for idx, chunk in enumerate(chunks):
         if chunk.metadata:
             return idx, chunk
+
+    # 문서 전체에 제목이 하나도 없어 모든 metadata가 비어 있다면,
+    # 프로그램이 멈추지 않도록 맨 앞(0번) 청크로 안전하게 폴백(대체 반환)합니다.
     return 0, chunks[0]
 
 
+# 마크다운 표(Table)에서 제목 행과 본문 행을 나누는 구분선(예: `|---|---|`, `| :--- | ---: |`)을 찾는 정규표현식입니다.
+# 단순 `|` 기호만 있는 일반 문장과 구분하기 위해 아래 패턴을 검사합니다.
+# - `^\s*\|` : 줄 시작(`^`) 공백(`\s*`) 뒤 파이프(`|`)로 시작
+# - `(?:\s*:?-{2,}:?\s*\|)+` : 정렬용 콜론(`:?`)과 하이픈 2개 이상(`-{2,}`) 뒤 `|`가 1칸 이상(`+`) 반복
+# - `\s*$` + `re.MULTILINE` : 여러 줄 텍스트의 각 줄 끝(`$`)까지 공백만 허용해 한 줄 전체를 검사
 _MARKDOWN_TABLE_SEP_RE = re.compile(r"^\s*\|(?:\s*:?-{2,}:?\s*\|)+\s*$", re.MULTILINE)
 
 
 def find_first_table_page_index(page_markdowns: list[str]) -> int | None:
     """Return the 0-based index of the first page containing a Markdown table, or None."""
+    # 페이지별 마크다운 문자열을 0번(1페이지)부터 차례로 살펴봅니다.
     for idx, page_md in enumerate(page_markdowns):
+        # 파이프("|") 기호가 전혀 없는 페이지는 표일 가능성이 없으므로 정규표현식을 돌리지 않고 빠르게 건너뜁니다.
+        # "|"가 있을 때만 표 구분선 패턴(_MARKDOWN_TABLE_SEP_RE)이 실제로 맞는지 검사합니다.
         if "|" in page_md and _MARKDOWN_TABLE_SEP_RE.search(page_md):
+            # 파이썬 리스트 위치는 0부터 시작하므로 0-based 인덱스를 반환합니다(화면 표시 시 +1).
             return idx
+
+    # 끝까지 표가 발견되지 않으면 "없음"을 뜻하는 None을 반환해 호출 측이 폴백할 수 있게 합니다.
     return None
 
 
@@ -148,23 +165,31 @@ def format_comparison_excerpt(
     prefer_table: bool = False,
 ) -> str:
     """Extract a concise, bounded preview (optionally centered on a Markdown table)."""
+    # splitlines()로 줄 단위로 나눈 뒤, 공백만 있는 빈 줄(if line.strip())은 빼고 오른쪽 공백(rstrip)을 정리합니다.
     lines = [line.rstrip() for line in text.splitlines() if line.strip()]
     if not lines:
         return ""
 
+    # 기본값은 문서 맨 첫 줄(0번 인덱스)부터 발췌를 시작합니다.
     start_idx = 0
     if prefer_table:
+        # 23단계 비교처럼 표 모양을 보여 주고 싶을 때는, 왼쪽 공백을 뗀 뒤 "|"로 시작하는
+        # 첫 번째 표 줄 위치를 찾아 그 줄부터 시작하도록 start_idx를 옮깁니다.
         for i, line in enumerate(lines):
             if line.lstrip().startswith("|"):
                 start_idx = i
                 break
 
+    # 리스트 슬라이싱(lines[시작 : 시작 + 최대줄수])으로 화면에 보여 줄 줄만 잘라 냅니다.
     selected = lines[start_idx : start_idx + max_lines]
+    # 선택 구간 뒤에 아직 남은 줄이 있다면 내용이 잘렸음(truncated=True)을 기억합니다.
     truncated = start_idx + max_lines < len(lines)
     joined = "\n".join(selected)
 
+    # 줄 수는 10줄 이하라도 한 줄이 너무 길면 터미널을 넘칠 수 있으므로, max_chars 글자 수 상한도 함께 적용합니다.
     if len(joined) > max_chars:
         joined = joined[:max_chars].rstrip()
         truncated = True
 
+    # 원래 내용의 일부가 생략되었다면 끝에 "..."을 붙여 학습자가 축약본임을 바로 알 수 있게 합니다.
     return f"{joined}..." if truncated else joined
