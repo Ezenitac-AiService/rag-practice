@@ -16,7 +16,7 @@ STREAMLIT_LABS = [
     ("34_streamlit_file_upload_base.py", "34단계"),
     ("35_web_doc_upload_rag.py", "35단계"),
     ("42_category_rag_chatbot.py", "42단계"),
-    ("44_multiformat_rag_chatbot.py", "44단계"),
+    ("48_multiformat_rag_chatbot.py", "48단계"),
     ("52_wine_wiki_rag.py", "52단계"),
     ("54_wine_sommelier_vision_rag.py", "54단계"),
     ("63_voice_chatbot.py", "63단계"),
@@ -109,8 +109,8 @@ def test_step_12_chunking_cli_shows_pages_chunks_and_overlap() -> None:
     assert "실제 겹침(Overlap) 구간 확인" in proc.stdout
 
 
-def test_step_41_and_43_cli_outputs_match_lesson_topics() -> None:
-    """41단계(컬렉션 분리/중복 교체)와 43단계(6종 파서/.ppt 안내) 실제 출력을 검증한다."""
+def test_step_41_and_43_to_47_cli_outputs_match_lesson_topics() -> None:
+    """41단계와 43~47단계(확장자별 비-Streamlit CLI 파싱) 실제 출력을 검증한다."""
     p41 = subprocess.run(
         [sys.executable, str(ROOT_DIR / "41_category_store_base.py")],
         cwd=ROOT_DIR,
@@ -122,17 +122,24 @@ def test_step_41_and_43_cli_outputs_match_lesson_topics() -> None:
     assert "컬렉션별 저장 청크 수:" in p41.stdout
     assert "'policy' 컬렉션 한정 검색 결과" in p41.stdout
 
-    p43 = subprocess.run(
-        [sys.executable, str(ROOT_DIR / "43_multiformat_parser_base.py")],
-        cwd=ROOT_DIR,
-        input="\n",
-        text=True,
-        capture_output=True,
-        timeout=60,
-        check=True,
-    )
-    for marker in ("[sample.txt", "[sample.md", "[sample.html", "[sample.pptx", "[car_prices.xlsx", ".ppt"):
-        assert marker in p43.stdout, f"43단계 출력에 {marker}가 누락되었습니다."
+    extension_checks = [
+        ("43_txt_md_parser_base.py", ["[sample.txt", "[sample.md"]),
+        ("44_html_parser_base.py", ["[sample.html"]),
+        ("45_pptx_parser_base.py", ["[sample.pptx", ".ppt"]),
+        ("46_xlsx_parser_base.py", ["[car_prices.xlsx"]),
+        ("47_pdf_parser_base.py", ["전자정부웹사이트UIUX가이드라인.pdf"]),
+    ]
+    for script_name, markers in extension_checks:
+        proc = subprocess.run(
+            [sys.executable, str(ROOT_DIR / script_name)],
+            cwd=ROOT_DIR,
+            text=True,
+            capture_output=True,
+            timeout=60,
+            check=True,
+        )
+        for marker in markers:
+            assert marker in proc.stdout, f"{script_name} 출력에 {marker}가 누락되었습니다."
 
 
 def test_step_23_and_24_avoid_ocr_and_deprecated_loader_warnings() -> None:
@@ -182,3 +189,18 @@ def test_step_34_file_upload_save_and_clear(tmp_path: Path) -> None:
     at.button(key="clear_uploads_btn").click().run()
     assert not at.exception
     assert any("비웠습니다" in s.value for s in at.success)
+
+
+def test_step_25_ocr_pdf_base_extracts_scanned_text() -> None:
+    """25단계 OCR 스크립트가 이미지형 PDF에서 get_text 0자와 RapidOCR 추출 결과를 대조 출력한다."""
+    p25 = subprocess.run(
+        [sys.executable, str(ROOT_DIR / "25_ocr_pdf_base.py")],
+        cwd=ROOT_DIR,
+        text=True,
+        capture_output=True,
+        timeout=60,
+        check=True,
+    )
+    assert "일반 텍스트 추출(get_text) 결과 길이: 0자" in p25.stdout
+    assert "RapidOCR 추출 줄 수:" in p25.stdout
+    assert "Cabernet Sauvignon" in p25.stdout

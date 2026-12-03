@@ -14,10 +14,12 @@ from rag_helpers.wine_wiki import (
 
 def test_default_wine_topics_and_user_agent_defined():
     """Curated wine/pairing topics and Wikimedia-compliant User-Agent must be present."""
-    assert len(DEFAULT_WINE_TOPICS) >= 10
+    assert len(DEFAULT_WINE_TOPICS) >= 35
     assert "Wine and food matching" in DEFAULT_WINE_TOPICS
     assert "Cabernet Sauvignon" in DEFAULT_WINE_TOPICS
     assert "27-RAG" in WIKIPEDIA_USER_AGENT or "27_RAG" in WIKIPEDIA_USER_AGENT
+    bundled = load_wine_wiki_snapshot("data/wine_wiki_articles.json")
+    assert len(bundled) >= 35
 
 
 def test_build_wikipedia_query_params_uses_plaintext_extracts():

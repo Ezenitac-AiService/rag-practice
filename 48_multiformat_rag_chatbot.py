@@ -57,21 +57,21 @@ def load_category_store() -> CategoryVectorStore:
 
 
 st.set_page_config(
-    page_title="44단계: 다중 문서 형식 RAG",
+    page_title="48단계: 다중 문서 형식 RAG",
     page_icon="📑",
     layout="centered",
     initial_sidebar_state="auto",
 )
-st.title("📑 44단계: 다중 문서 형식 지원 RAG 챗봇")
+st.title("📑 48단계: 다중 문서 형식 지원 RAG 챗봇")
 
 with st.expander(
     "단계 안내 ([이전 단계] → [이번 단계] → [다음 단계])",
     expanded=False,
 ):
     st.markdown(
-        "- **[이전 단계]** 43단계: 단일 파일로 6가지 문서 포맷 "
-        "텍스트 추출 원리를 확인했음\n"
-        "- **[이번 단계]** 44단계: `.txt`, `.md`, `.html`, `.pdf`, "
+        "- **[이전 단계]** 43~47단계: `.txt`/`.md`, `.html`, `.pptx`/`.ppt`, "
+        "`.xlsx`, `.pdf` 파싱 기초를 확장자별로 익혔음\n"
+        "- **[이번 단계]** 48단계: `.txt`, `.md`, `.html`, `.pdf`, "
         "`.pptx`, `.xlsx` 통합 파싱 및 `.ppt`/손상 파일 안전 안내\n"
         "- **[다음 단계]** 51단계: 영문 Wine Wiki 데이터를 수집해 "
         "한국어로 교차언어 검색하는 특화 RAG 구축"
@@ -121,7 +121,7 @@ with st.sidebar:
         accept_multiple_files=True,
     )
     if uploaded_files and st.button("선택한 파일 일괄 등록"):
-        # 43_multiformat_parser_base.py 원리를 모듈화한
+        # 43~47단계 확장자별 파서 원리를 모듈화한
         # parse_uploaded_bytes()가 확장자별 파서를 자동 선택합니다.
         for file_obj in uploaded_files:
             parsed = parse_uploaded_bytes(

@@ -1,4 +1,4 @@
-# 27_RAG: 6대분류 · 24단계 RAG & 멀티모달 AI 실습 교안
+# 27_RAG: 6대분류 · 31단계 RAG & 멀티모달 AI 실습 교안
 
 비전공 초급 개발자가 인지 부하 없이 **`기초(Base) → 응용(Applied) →
 모듈화(Modular)`** 순서로 RAG(검색 증강 생성), 웹 챗봇, 다중 문서 포맷
@@ -56,23 +56,23 @@ ollama pull gemma4:e4b
 
 ## 2. 작업 폴더 구조 안내
 
-- **`11_*.py` ~ `64_*.py`** — 구분: 실습 코드 / 설명: 6대분류 · 24단계
+- **`11_*.py` ~ `64_*.py`** — 구분: 실습 코드 / 설명: 6대분류 · 31단계
   실습 스크립트
 - **[docs/](docs/00_설치와_환경점검.md)** — 구분: 교안 문서 / 설명:
-  `00` 설치 가이드 + `11`~`64` 1:1 단계별 수업 교안 (총 25개)
+  `00` 설치 가이드 + `11`~`64` 1:1 단계별 수업 교안 + 품질 운영가이드 (총 33개)
 - **`rag_helpers/`** — 구분: 공용 모듈 / 설명: `llm_provider.py`,
-  `rag_utils.py`, `category_store.py`, `document_parsers.py`,
+  `rag_utils.py`, `rag_eval.py`, `category_store.py`, `document_parsers.py`,
   `wine_wiki.py`, `tts_service.py`
-- **`tests/`** — 구분: 자동화 테스트 / 설명: `rag_helpers/` 검증용
-  오프라인 단위/픽스처 테스트 (`45`개)
-- **`data/samples/`** — 구분: 동봉 샘플 / 설명: `43`·`53` 기초 실습용
+- **`tests/`** — 구분: 자동화 테스트 / 설명: `rag_helpers/`·교안·RAG Triad
+  오프라인 검증 테스트 (`88`개, `live_llm` 1개 별도)
+- **`data/samples/`** — 구분: 동봉 샘플 / 설명: `43`~`45`·`53` 기초 실습용
   기본 샘플 (`sample.txt`, `sample.md`, `sample.html`, `sample.pptx`,
   `sample_food.jpg`)
 - **`data/wine_wiki_articles.json`** — 구분: 동봉 데이터 / 설명:
-  `51`·`52`·`54`·`64`에서 재사용하는 영문 Wikipedia 와인 스냅샷 (12개
+  `51`·`52`·`54`·`64`에서 재사용하는 영문 Wikipedia 와인 스냅샷 (40개
   문서)
 - **`car_prices.xlsx`, `전자정부웹사이트UIUX가이드라인.pdf`** — 구분:
-  원본 자료 / 설명: `12`·`15`·`21`~`23`·`33`·`43` 실습용 기본 문서
+  원본 자료 / 설명: `12`·`15`·`21`~`24`·`33`·`46`~`47` 실습용 기본 문서
 - **`backup/`** — 구분: 참고 보관 / 설명: 개편 이전 원본
   예제(`01_settings.py`, `02_RAG.py`, `03_PDF_RAG.py`) 보관
 - **`faiss_car_prices/`, `chroma_db*`, `outputs/`** — 구분: 런타임
@@ -81,7 +81,7 @@ ollama pull gemma4:e4b
 
 ---
 
-## 3. 6대분류 · 24단계 학습 로드맵 (`11`~`64`)
+## 3. 6대분류 · 31단계 학습 로드맵 (`11`~`64`)
 
 ### 10: RAG 핵심 기초
 - **11단계 (기초)** [교안](docs/11_환경설정과_LLM단독호출.md) —
@@ -111,6 +111,9 @@ ollama pull gemma4:e4b
   실행: `uv run python 23_markdown_pdf_base.py`
 - **24단계 (응용/모듈)** [교안][r2] — ``24_modern_pdf_rag.py``
   실행: `uv run python 24_modern_pdf_rag.py`
+- **25단계 (기초(Base))** [교안](docs/25_OCR_스캔문서_텍스트추출.md) —
+  ``25_ocr_pdf_base.py``
+  실행: `uv run python 25_ocr_pdf_base.py`
 ### 30: 웹 챗봇 → RAG
 - **31단계 (기초(Base))** [교안][r3] — ``31_streamlit_ui_base.py``
   실행: `uv run streamlit run 31_streamlit_ui_base.py`
@@ -135,12 +138,28 @@ ollama pull gemma4:e4b
   — ``42_category_rag_chatbot.py``
   실행: `uv run streamlit run 42_category_rag_chatbot.py`
 - **43단계 (기초(Base))**
-  [교안](docs/43_다중포맷_문서파싱_기초.md) —
-  ``43_multiformat_parser_base.py``
-  실행: `uv run python 43_multiformat_parser_base.py`
-- **44단계 (응용/모듈)** [교안][r6] —
-  ``44_multiformat_rag_chatbot.py``
-  실행: `uv run streamlit run 44_multiformat_rag_chatbot.py`
+  [교안](docs/43_텍스트_마크다운_파싱기초.md) —
+  ``43_txt_md_parser_base.py``
+  실행: `uv run python 43_txt_md_parser_base.py`
+- **44단계 (기초(Base))**
+  [교안](docs/44_HTML_웹문서_파싱기초.md) —
+  ``44_html_parser_base.py``
+  실행: `uv run python 44_html_parser_base.py`
+- **45단계 (기초(Base))**
+  [교안](docs/45_PPT_PPTX_발표자료_파싱기초.md) —
+  ``45_pptx_parser_base.py``
+  실행: `uv run python 45_pptx_parser_base.py`
+- **46단계 (기초(Base))**
+  [교안](docs/46_엑셀_XLSX_표파싱기초.md) —
+  ``46_xlsx_parser_base.py``
+  실행: `uv run python 46_xlsx_parser_base.py`
+- **47단계 (기초(Base))**
+  [교안](docs/47_PDF_문서_파싱기초.md) —
+  ``47_pdf_parser_base.py``
+  실행: `uv run python 47_pdf_parser_base.py`
+- **48단계 (응용/모듈)** [교안][r6] —
+  ``48_multiformat_rag_chatbot.py``
+  실행: `uv run streamlit run 48_multiformat_rag_chatbot.py`
 ### 50: 교차언어 & Vision
 - **51단계 (기초(Base))**
   [교안](docs/51_영문위키_교차언어_기초.md) — ``51_wine_wiki_base.py``
@@ -183,12 +202,11 @@ ollama pull gemma4:e4b
   재생합니다.
 - **문법 및 자동화 테스트**:
   ```bash
-  # 전체 24개 실습 스크립트 문법 확인
+  # 전체 31개 실습 스크립트 문법 확인
   uv run python -m py_compile [1-6][0-9]_*.py
 
-  # 오프라인 단위/픽스처 테스트 45개 실행
-  # (pyproject.toml에 향후 라이브 테스트용 integration 마커 예약됨)
-  uv run pytest -v
+  # 오프라인 검증 테스트 88개 실행 (실시간 LLM 테스트는 -m live_llm)
+  uv run pytest -m "not live_llm" -v
   ```
 
 [r1]: docs/00_설치와_환경점검.md
@@ -196,6 +214,6 @@ ollama pull gemma4:e4b
 [r3]: docs/31_Streamlit_웹UI_기초.md
 [r4]: docs/32_Streamlit_기본_웹챗봇.md
 [r5]: docs/33_Streamlit_PDF_RAG_챗봇.md
-[r6]: docs/44_다중포맷_카테고리_RAG_챗봇.md
+[r6]: docs/48_다중포맷_카테고리_RAG_챗봇.md
 [r7]: docs/52_WineWiki_교차언어_웹RAG.md
 [r8]: docs/54_음식사진_와인소믈리에_RAG.md
