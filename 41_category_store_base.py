@@ -17,7 +17,7 @@ from langchain_huggingface import HuggingFaceEmbeddings
 # ====================================================================
 print("=" * 60)
 print(
-    "[이전 단계] 34단계: 브라우저 세션 동안만 유지되는 임시 업로드 "
+    "[이전 단계] 35단계: 브라우저 세션 동안만 유지되는 임시 업로드 "
     "RAG를 구현했음"
 )
 print(
@@ -70,34 +70,85 @@ def upsert_by_source(
     db.add_documents(docs)
     return db._collection.count()
 
-policy_count = upsert_by_source(
+# [실습 1] policy 컬렉션에 여러 문서(파일) 및 다중 청크 적재
+upsert_by_source(
     policy_db,
     "hr_notice.txt",
-    ["연차 휴가는 입사 1년 미만 시 월 1회 발생합니다."],
+    [
+        "연차 휴가는 입사 1년 미만 시 월 1회 발생합니다.",
+        "병가는 연간 최대 10일까지 유급으로 사용할 수 있습니다.",
+    ],
+)
+upsert_by_source(
+    policy_db,
+    "expense_guide.txt",
+    [
+        "야근 식대는 오후 8시 이후 근무 시 최대 15,000원까지 법인카드로 결제 가능합니다.",
+        "도서 구입비는 직무 관련 서적에 한해 월 5만 원 한도로 지원됩니다.",
+    ],
+)
+policy_count = upsert_by_source(
+    policy_db,
+    "security_rule.txt",
+    [
+        "외부 반출이 금지된 사내 문서는 개인 이메일로 전송할 수 없습니다.",
+    ],
+)
+
+# [실습 2] menu 컬렉션에 여러 문서(파일) 및 다중 청크 적재
+upsert_by_source(
+    menu_db,
+    "cafe_coffee.txt",
+    [
+        "아메리카노는 4,500원이며 원두는 고소한 맛과 산미 중 선택 가능합니다.",
+        "바닐라 라떼는 5,500원이며 수제 바닐라 빈 시럽을 사용합니다.",
+    ],
+)
+upsert_by_source(
+    menu_db,
+    "cafe_bakery.txt",
+    [
+        "소금빵은 3,800원이며 매일 오전 10시에 갓 구워 나옵니다.",
+        "초코 크루아상은 4,800원이며 아메리카노와 세트 구매 시 500원 할인됩니다.",
+    ],
 )
 menu_count = upsert_by_source(
     menu_db,
-    "cafe_menu.txt",
-    ["오늘의 특선 메뉴는 아메리카노와 바닐라 라떼입니다."],
+    "cafe_event.txt",
+    [
+        "텀블러 지참 시 모든 제조 음료 500원 할인이 적용됩니다.",
+    ],
 )
 
-# 같은 파일명으로 내용을 수정해 재적재해도 문서 수가 늘어나지 않고
-# 교체됩니다.
+print("\n1) 초기 적재 후 컬렉션별 총 청크 수:")
+print(f"   policy={policy_count}개, menu={menu_count}개")
+
+# [실습 3] 특정 파일(hr_notice.txt)만 수정하여 재적재 (부분 교체 및 멱등성 확인)
+# - 다른 파일(expense_guide.txt, security_rule.txt)은 그대로 유지되고
+#   hr_notice.txt의 청크 2개만 새 청크 2개로 교체되므로 총 청크 수는 5개로 유지됩니다.
 policy_count_after = upsert_by_source(
     policy_db,
     "hr_notice.txt",
-    ["수정 규정: 연차 휴가는 전자결재 시스템으로 3일 전 신청합니다."],
+    [
+        "수정 규정: 연차 휴가는 전자결재 시스템으로 3일 전 신청해야 합니다.",
+        "수정 규정: 반차(4시간)는 오전 반차와 오후 반차로 나누어 신청할 수 있습니다.",
+    ],
 )
 
 print(
-    f"\n1) 컬렉션별 저장 청크 수: policy={policy_count} -> 재적재 후 "
-    f"{policy_count_after}, menu={menu_count}"
+    f"2) 'hr_notice.txt' 재적재 후 policy 총 청크 수: "
+    f"{policy_count}개 -> {policy_count_after}개 (중복 누적 없음)"
 )
 
-# 3. policy 컬렉션에서만 검색하면 menu 컬렉션 문서가 섞여 나오지
-# 않습니다.
+# [실습 4] 컬렉션 간 검색 격리 테스트 (동일 질문으로 각각 검색 비교)
 query = "아메리카노 가격이나 휴가 신청 규정을 알려줘"
-hits = policy_db.similarity_search(query, k=2)
-print(f"\n2) 'policy' 컬렉션 한정 검색 결과 ({len(hits)}건):")
-for doc in hits:
+
+policy_hits = policy_db.similarity_search(query, k=2)
+print(f"\n3) 'policy' 컬렉션 한정 검색 결과 ({len(policy_hits)}건):")
+for doc in policy_hits:
+    print(f"   - [{doc.metadata.get('source')}] {doc.page_content}")
+
+menu_hits = menu_db.similarity_search(query, k=2)
+print(f"\n4) 'menu' 컬렉션 한정 검색 결과 ({len(menu_hits)}건):")
+for doc in menu_hits:
     print(f"   - [{doc.metadata.get('source')}] {doc.page_content}")

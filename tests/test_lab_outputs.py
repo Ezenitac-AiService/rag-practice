@@ -119,8 +119,11 @@ def test_step_41_and_43_to_47_cli_outputs_match_lesson_topics() -> None:
         timeout=90,
         check=True,
     )
-    assert "컬렉션별 저장 청크 수:" in p41.stdout
+    assert "초기 적재 후 컬렉션별 총 청크 수:" in p41.stdout
+    assert "policy=5개, menu=" in p41.stdout
+    assert "'hr_notice.txt' 재적재 후 policy 총 청크 수: 5개 -> 5개" in p41.stdout
     assert "'policy' 컬렉션 한정 검색 결과" in p41.stdout
+    assert "'menu' 컬렉션 한정 검색 결과" in p41.stdout
 
     extension_checks = [
         ("43_txt_md_parser_base.py", ["[sample.txt", "[sample.md"]),

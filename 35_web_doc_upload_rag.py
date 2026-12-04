@@ -74,15 +74,15 @@ prompt_template = build_rag_prompt_template(
 )
 
 # [새 개념 1] 세션 전용 벡터 저장소·파일 목록 상태 초기화
-# - session_vectorstore_11은 브라우저 탭(세션) 메모리에만 존재하므로
+# - session_vectorstore_35은 브라우저 탭(세션) 메모리에만 존재하므로
 #   새로고침하거나 탭을 닫으면 사라집니다(영구 저장은 41~42단계에서
 #   다룹니다).
-if "session_vectorstore_11" not in st.session_state:
-    st.session_state.session_vectorstore_11 = None
-if "session_files_11" not in st.session_state:
-    st.session_state.session_files_11 = []
-if "messages_stage11" not in st.session_state:
-    st.session_state.messages_stage11 = []
+if "session_vectorstore_35" not in st.session_state:
+    st.session_state.session_vectorstore_35 = None
+if "session_files_35" not in st.session_state:
+    st.session_state.session_files_35 = []
+if "messages_stage35" not in st.session_state:
+    st.session_state.messages_stage35 = []
 
 with st.sidebar:
     st.subheader("현재 세션 문서 등록")
@@ -109,22 +109,22 @@ with st.sidebar:
             # - 첫 문서일 때는 FAISS.from_documents()로 새 저장소를 만들고,
             #   두 번째 문서부터는 add_documents()로 기존 저장소에 이어
             #   붙입니다.
-            if st.session_state.session_vectorstore_11 is None:
-                st.session_state.session_vectorstore_11 = (
+            if st.session_state.session_vectorstore_35 is None:
+                st.session_state.session_vectorstore_35 = (
                     FAISS.from_documents(
-                    parsed.chunks,
+                        parsed.chunks,
                         embeddings,
                     )
                 )
             else:
-                st.session_state.session_vectorstore_11.add_documents(
+                st.session_state.session_vectorstore_35.add_documents(
                     parsed.chunks
                 )
             if (
                 parsed.filename
-                not in st.session_state.session_files_11
+                not in st.session_state.session_files_35
             ):
-                st.session_state.session_files_11.append(
+                st.session_state.session_files_35.append(
                     parsed.filename
                 )
             st.success(
@@ -135,25 +135,25 @@ with st.sidebar:
     # st.divider(): 위아래 영역을 시각적으로 나누는 가로 구분선입니다.
     st.divider()
     st.write("**현재 세션 문서 목록** (새로고침 시 사라짐)")
-    if st.session_state.session_files_11:
-        for fname in st.session_state.session_files_11:
+    if st.session_state.session_files_35:
+        for fname in st.session_state.session_files_35:
             st.write(f"- `{fname}`")
     else:
         st.caption("아직 등록된 문서가 없습니다.")
 
-for msg in st.session_state.messages_stage11:
+for msg in st.session_state.messages_stage35:
     with st.chat_message(msg["role"]):
         st.markdown(msg["content"])
 
 if query := st.chat_input("업로드한 문서에 대해 질문하세요..."):
-    st.session_state.messages_stage11.append(
+    st.session_state.messages_stage35.append(
         {"role": "user", "content": query}
     )
     with st.chat_message("user"):
         st.markdown(query)
 
     with st.chat_message("assistant"):
-        if st.session_state.session_vectorstore_11 is None:
+        if st.session_state.session_vectorstore_35 is None:
             reply = (
                 "먼저 왼쪽 사이드바에서 문서를 업로드하고 '세션에 "
                 "문서 등록' 버튼을 눌러 주세요."
@@ -161,7 +161,7 @@ if query := st.chat_input("업로드한 문서에 대해 질문하세요..."):
             st.warning(reply)
         else:
             try:
-                vs = st.session_state.session_vectorstore_11
+                vs = st.session_state.session_vectorstore_35
                 retriever = vs.as_retriever(search_kwargs={"k": 4})
                 docs = retriever.invoke(query)
                 context_text = format_docs_for_context(docs)
@@ -198,6 +198,6 @@ if query := st.chat_input("업로드한 문서에 대해 질문하세요..."):
                 reply = f"질의 처리 중 오류가 발생했습니다: {exc}"
                 st.error(reply)
 
-    st.session_state.messages_stage11.append(
+    st.session_state.messages_stage35.append(
         {"role": "assistant", "content": reply}
     )
