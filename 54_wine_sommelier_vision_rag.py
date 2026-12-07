@@ -54,6 +54,11 @@ WINE_SNAPSHOT_PATH = "data/wine_wiki_articles.json"
 CHROMA_WINE_DIR = "./chroma_db_wine"
 WINE_COLLECTION = "wine_wiki_en"
 
+# "업로드된 이미지를 분석하여, 다음 두 개의 키를 포함하는 유효한 JSON 형식으로만 응답하세요:\n"
+# '{"is_food": true 또는 false, "dish_summary": '
+# '"와인 페어링을 고려한 음식/음료에 대한 간결한 한국어 및 영어 설명 '
+# '(음식이 아닌 경우 빈 문자열)"}.\n'
+# "이미지에 음식과 관련 없는 객체(노트북, 풍경, 문서, 스크린샷 등)가 포함된 경우, is_food를 false로 설정하세요."
 VISION_FOOD_PROMPT = (
     "Analyze the uploaded image and respond ONLY in valid JSON with "
     "two keys:\n"
@@ -63,6 +68,7 @@ VISION_FOOD_PROMPT = (
     "Set is_food to false if the image shows non-food objects "
     "(laptops, landscapes, documents, screenshots, etc.)."
 )
+
 
 
 def parse_vision_food_result(raw_text: str) -> tuple[bool, str]:
