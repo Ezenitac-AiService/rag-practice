@@ -208,6 +208,9 @@ def test_step_25_ocr_pdf_base_extracts_scanned_text() -> None:
         timeout=60,
         check=True,
     )
+    assert "outputs/scanned_sample.pdf" in p25.stdout
     assert "일반 텍스트 추출(get_text) 결과 길이: 0자" in p25.stdout
     assert "RapidOCR 추출 줄 수:" in p25.stdout
     assert "Cabernet Sauvignon" in p25.stdout
+    assert "신뢰도(score):" in p25.stdout
+    assert "원본 텍스트 완전 일치 여부: True" in p25.stdout

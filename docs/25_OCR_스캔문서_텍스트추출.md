@@ -45,8 +45,12 @@ flowchart LR
 uv run python 25_ocr_pdf_base.py
 ```
 
+- **생성·저장 확인**: A4 크기의 이미지형 PDF가
+  `outputs/scanned_sample.pdf`에 저장되고 실제 이미지 객체가
+  포함되었는지 확인
 - **대조 확인**: 일반 `get_text()` 결과 길이가 `0자`로 나오는지 확인
-- **OCR 결과 확인**: `RapidOCR`가 인식한 텍스트 줄이 정상 출력되는지 확인
+- **OCR 결과 확인**: `RapidOCR`이 인식한 텍스트 줄, 신뢰도(`score`),
+  원본 텍스트 완전 일치 여부(`True`)가 출력되는지 확인
 
 ## 이번 단계의 한계 → 다음 단계
 
