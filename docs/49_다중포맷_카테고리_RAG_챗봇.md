@@ -22,6 +22,8 @@ flowchart LR
 
 - `.txt`, `.md`, `.html`, `.pdf`, `.pptx`, `.xlsx` 파일을 한 화면에서
   업로드하고 통합 검색한다.
+- 텍스트가 비어 있는 이미지형 PDF 페이지는 48단계의 로컬 `RapidOCR`로
+  자동 폴백해 추출한다.
 - `.ppt` 구형 파일이나 손상된 파일 업로드 시 앱이 죽지 않고 친절한
   한국어 안내를 출력함을 확인한다.
 
@@ -49,6 +51,11 @@ uv run streamlit run 49_multiformat_rag_chatbot.py
 
 ## 이번 단계의 한계 → 다음 단계
 
+- **빈 PDF 페이지 OCR 폴백의 한계**: 49단계는 아직 53단계 Vision LLM
+  실습 전 단계이므로 비어 있는 PDF 페이지에 로컬 `RapidOCR` 폴백만
+  연결했습니다. 한국어 스캔 문서나 이미지형 표·도표는 5장의
+  `53_vision_base.py`(Vision LLM)에서 다루는 멀티모달 방식으로
+  확장하는 것을 권장합니다.
 - **사용자가 직접 가진 문서만 검색 가능**: 외부 영문 Wikipedia 지식을
   수집해 한국어로 검색하는 교차언어 RAG
 

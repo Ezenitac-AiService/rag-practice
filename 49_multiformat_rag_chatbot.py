@@ -71,8 +71,8 @@ with st.expander(
     st.markdown(
         "- **[이전 단계]** 43~48단계: `.txt`/`.md`, `.html`, `.pptx`/`.ppt`, "
         "`.xlsx`, 디지털/스캔 `.pdf` 파싱 기초를 익혔음\n"
-        "- **[이번 단계]** 49단계: `.txt`, `.md`, `.html`, `.pdf`, "
-        "`.pptx`, `.xlsx` 통합 파싱 및 `.ppt`/손상 파일 안전 안내\n"
+        "- **[이번 단계]** 49단계: `.txt`, `.md`, `.html`, `.pdf`(빈 페이지 "
+        "OCR 폴백), `.pptx`, `.xlsx` 통합 파싱 및 안전 안내\n"
         "- **[다음 단계]** 51단계: 영문 Wine Wiki 데이터를 수집해 "
         "한국어로 교차언어 검색하는 특화 RAG 구축"
     )
@@ -123,6 +123,9 @@ with st.sidebar:
     if uploaded_files and st.button("선택한 파일 일괄 등록"):
         # 43~48단계 확장자별 파서 원리를 모듈화한
         # parse_uploaded_bytes()가 확장자별 파서를 자동 선택합니다.
+        # PDF의 비어 있는(이미지형) 페이지는 RapidOCR로 폴백하며,
+        # 아직 53단계 Vision LLM 실습 전이므로 Vision LLM은
+        # 한국어 스캔·표·도표 확장 경로로 주석으로만 안내합니다.
         for file_obj in uploaded_files:
             parsed = parse_uploaded_bytes(
                 file_obj.name,

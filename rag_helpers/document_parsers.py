@@ -9,6 +9,7 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 import openpyxl
 from pptx import Presentation
 import pymupdf
+from rapidocr_onnxruntime import RapidOCR
 
 from rag_helpers.rag_utils import filter_non_empty_chunks, split_markdown_with_headers
 
@@ -81,10 +82,23 @@ def _parse_html(raw_bytes: bytes, filename: str, chunk_size: int, chunk_overlap:
 def _parse_pdf(raw_bytes: bytes, filename: str, chunk_size: int, chunk_overlap: int) -> list[Document]:
     """Parse PDF bytes into markdown-structured chunks preserving page/header metadata."""
     pdf_doc = pymupdf.open(stream=raw_bytes, filetype="pdf")
+    ocr_engine: RapidOCR | None = None
     try:
         all_chunks: list[Document] = []
         for page_idx, page in enumerate(pdf_doc, start=1):
             page_text = page.get_text("text")
+            if not page_text.strip():
+                # 일반 텍스트가 비어 있는 페이지는 이미지 기반 스캔 페이지로 간주해
+                # 48단계에서 익힌 로컬 RapidOCR로 글자를 추출하는 폴백을 수행합니다.
+                # (참고: 아직 53단계 Vision LLM 실습 전이므로 Vision LLM 코드는 넣지 않고,
+                #  한국어 스캔 문서나 이미지형 표·도표는 53단계 Vision LLM으로 확장함을 안내합니다.)
+                if ocr_engine is None:
+                    ocr_engine = RapidOCR()
+                png_bytes = page.get_pixmap(dpi=150).tobytes("png")
+                ocr_result, _ = ocr_engine(png_bytes)
+                page_text = "\n".join(item[1] for item in (ocr_result or []))
+            if not page_text.strip():
+                continue
             page_chunks = _split_plain_text(
                 page_text,
                 filename=filename,

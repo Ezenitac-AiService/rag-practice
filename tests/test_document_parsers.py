@@ -1,11 +1,13 @@
 """Tests for multi-format document parsing helper (rag_helpers/document_parsers.py)."""
 
 from pathlib import Path
+import pymupdf
 import pytest
 
 from rag_helpers.document_parsers import SUPPORTED_EXTENSIONS, parse_uploaded_bytes
 
 FIXTURES_DIR = Path(__file__).parent / "fixtures"
+SAMPLES_DIR = Path(__file__).resolve().parent.parent / "data" / "samples"
 
 
 def test_supported_extensions_include_six_core_formats():
@@ -76,3 +78,76 @@ def test_corrupt_or_empty_or_unsupported_files_fail_gracefully():
     unsupported_res = parse_uploaded_bytes("archive.zip", b"PK\x03\x04")
     assert unsupported_res.chunks == []
     assert unsupported_res.error_message is not None
+
+
+def _make_image_only_page(doc: pymupdf.Document, text: str | None) -> None:
+    """Append a rasterized image-only PDF page (blank if text is None)."""
+    src_doc = pymupdf.open()
+    src_page = src_doc.new_page()
+    if text:
+        src_page.insert_text((72, 100), text, fontsize=20)
+    pix = src_page.get_pixmap(dpi=150)
+    src_doc.close()
+
+    img_page = doc.new_page(width=pix.width, height=pix.height)
+    img_page.insert_image(img_page.rect, pixmap=pix)
+
+
+def test_parse_scanned_pdf_falls_back_to_ocr():
+    """Image-only scanned PDF pages must recover text via local OCR fallback."""
+    raw_bytes = (SAMPLES_DIR / "sample_scanned.pdf").read_bytes()
+    result = parse_uploaded_bytes("sample_scanned.pdf", raw_bytes)
+
+    assert result.error_message is None
+    assert result.file_format == "pdf"
+    locations = {doc.metadata["location"] for doc in result.chunks}
+    assert locations == {"page 1", "page 2"}
+
+    joined = "\n".join(doc.page_content for doc in result.chunks)
+    assert "Cabernet Sauvignon 2026" in joined
+    assert "Chardonnay Reserve 2025" in joined
+
+
+def test_parse_mixed_digital_and_scanned_pdf_runs_ocr_only_on_empty_pages(monkeypatch):
+    """Digital pages use direct text extraction; only empty pages trigger OCR."""
+    mixed_doc = pymupdf.open()
+    digital_page = mixed_doc.new_page()
+    digital_page.insert_text((72, 100), "Digital Page One Text", fontsize=18)
+    _make_image_only_page(mixed_doc, "Scanned Page Two 2026")
+    raw_bytes = mixed_doc.tobytes()
+    mixed_doc.close()
+
+    import rag_helpers.document_parsers as dp
+
+    ocr_calls = 0
+    real_rapid_ocr = dp.RapidOCR
+
+    class SpyRapidOCR:
+        def __init__(self) -> None:
+            self._inner = real_rapid_ocr()
+
+        def __call__(self, img_bytes: bytes):
+            nonlocal ocr_calls
+            ocr_calls += 1
+            return self._inner(img_bytes)
+
+    monkeypatch.setattr(dp, "RapidOCR", SpyRapidOCR)
+
+    result = parse_uploaded_bytes("mixed.pdf", raw_bytes)
+    assert result.error_message is None
+    assert ocr_calls == 1
+    joined = "\n".join(doc.page_content for doc in result.chunks)
+    assert "Digital Page One Text" in joined
+    assert "Scanned Page Two 2026" in joined
+
+
+def test_parse_blank_image_pdf_returns_korean_empty_guidance():
+    """A blank image-only PDF with no OCR text returns Korean empty-document guidance."""
+    blank_doc = pymupdf.open()
+    _make_image_only_page(blank_doc, None)
+    raw_bytes = blank_doc.tobytes()
+    blank_doc.close()
+
+    result = parse_uploaded_bytes("blank_scan.pdf", raw_bytes)
+    assert result.chunks == []
+    assert result.error_message is not None
