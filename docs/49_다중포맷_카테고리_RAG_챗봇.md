@@ -1,11 +1,11 @@
-# 48. 다중 포맷 카테고리 RAG 챗봇
+# 49. 다중 포맷 카테고리 RAG 챗봇
 
-실습 파일: `48_multiformat_rag_chatbot.py`, 사용 자료: `data/samples/`
+실습 파일: `49_multiformat_rag_chatbot.py`, 사용 자료: `data/samples/`
 등 6종 포맷
 
 ```mermaid
 flowchart LR
-    A["다중 포맷 파일 업로드 (6종 지원)"] --> B["parse_uploaded_bytes 통합 파서 (43~47단계)"]
+    A["다중 포맷 파일 업로드 (6종 지원)"] --> B["parse_uploaded_bytes 통합 파서 (43~48단계)"]
     B --> C["CategoryVectorStore 영구 저장 (42단계)"]
     D["질문 입력"] --> E["카테고리 검색 + 2-way LLM"]
     C --> E
@@ -14,9 +14,9 @@ flowchart LR
 
 ## 앞 단계에서 이어받는 것
 
-[47. PDF 문서 파싱 기초][r1]까지 확장자별 파싱 원리를 익힌 뒤, 이를
-`rag_helpers/document_parsers.py`(`parse_uploaded_bytes`)로 통합해
-`42`단계 카테고리 웹 RAG에 연결합니다.
+[48. 스캔 PDF OCR 파싱 기초][r1]까지 확장자별·스캔 PDF 파싱 원리를
+익힌 뒤, 이를 `rag_helpers/document_parsers.py`(`parse_uploaded_bytes`)로
+통합해 `42`단계 카테고리 웹 RAG에 연결합니다.
 
 ## 학습 목표
 
@@ -39,7 +39,7 @@ flowchart LR
 ## 단계별 실습
 
 ```bash
-uv run streamlit run 48_multiformat_rag_chatbot.py
+uv run streamlit run 49_multiformat_rag_chatbot.py
 ```
 
 - **PPTX 검색**: `data/samples/sample.pptx` 업로드 후 발표자 노트 내용
@@ -64,4 +64,4 @@ uv run streamlit run 48_multiformat_rag_chatbot.py
 - **`.ppt` 파일이 열리지 않음**: 구형 바이너리 포맷이므로
   PowerPoint에서 `.pptx`로 다시 저장 후 업로드
 
-[r1]: 47_PDF_문서_파싱기초.md
+[r1]: 48_스캔_PDF_OCR_파싱기초.md

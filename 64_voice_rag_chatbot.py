@@ -148,7 +148,7 @@ if "messages_stage18" not in st.session_state:
 
 with st.sidebar:
     # 통합 어시스턴트는 앞서 배운 3가지 기술을 하나로 묶습니다:
-    # - 카테고리 다중 포맷 RAG: 48_multiformat_rag_chatbot.py 참고
+    # - 카테고리 다중 포맷 RAG: 49_multiformat_rag_chatbot.py 참고
     # - 음식 사진 Vision + Wine Wiki: 54_wine_sommelier_vision_rag.py 참고
     # - 로컬 한국어 TTS 음성 출력: 63_voice_chatbot.py 참고
     st.subheader("1. 어시스턴트 모드")

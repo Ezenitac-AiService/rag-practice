@@ -19,7 +19,7 @@ from langchain_huggingface import HuggingFaceEmbeddings
 # ====================================================================
 print("=" * 60)
 print(
-    "[이전 단계] 44단계: 다중 문서 포맷을 지원하는 카테고리 웹 RAG "
+    "[이전 단계] 49단계: 다중 문서 포맷을 지원하는 카테고리 웹 RAG "
     "챗봇을 완성했음"
 )
 print(

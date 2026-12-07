@@ -157,9 +157,13 @@ ollama pull gemma4:e4b
   [교안](docs/47_PDF_문서_파싱기초.md) —
   ``47_pdf_parser_base.py``
   실행: `uv run python 47_pdf_parser_base.py`
-- **48단계 (응용/모듈)** [교안][r6] —
-  ``48_multiformat_rag_chatbot.py``
-  실행: `uv run streamlit run 48_multiformat_rag_chatbot.py`
+- **48단계 (기초(Base))**
+  [교안](docs/48_스캔_PDF_OCR_파싱기초.md) —
+  ``48_ocr_pdf_parser_base.py``
+  실행: `uv run python 48_ocr_pdf_parser_base.py`
+- **49단계 (응용/모듈)** [교안][r6] —
+  ``49_multiformat_rag_chatbot.py``
+  실행: `uv run streamlit run 49_multiformat_rag_chatbot.py`
 ### 50: 교차언어 & Vision
 - **51단계 (기초(Base))**
   [교안](docs/51_영문위키_교차언어_기초.md) — ``51_wine_wiki_base.py``
@@ -214,6 +218,6 @@ ollama pull gemma4:e4b
 [r3]: docs/31_Streamlit_웹UI_기초.md
 [r4]: docs/32_Streamlit_기본_웹챗봇.md
 [r5]: docs/33_Streamlit_PDF_RAG_챗봇.md
-[r6]: docs/48_다중포맷_카테고리_RAG_챗봇.md
+[r6]: docs/49_다중포맷_카테고리_RAG_챗봇.md
 [r7]: docs/52_WineWiki_교차언어_웹RAG.md
 [r8]: docs/54_음식사진_와인소믈리에_RAG.md

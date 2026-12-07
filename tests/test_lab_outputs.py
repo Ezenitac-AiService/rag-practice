@@ -16,7 +16,7 @@ STREAMLIT_LABS = [
     ("34_streamlit_file_upload_base.py", "34단계"),
     ("35_web_doc_upload_rag.py", "35단계"),
     ("42_category_rag_chatbot.py", "42단계"),
-    ("48_multiformat_rag_chatbot.py", "48단계"),
+    ("49_multiformat_rag_chatbot.py", "49단계"),
     ("52_wine_wiki_rag.py", "52단계"),
     ("54_wine_sommelier_vision_rag.py", "54단계"),
     ("63_voice_chatbot.py", "63단계"),
@@ -109,8 +109,8 @@ def test_step_12_chunking_cli_shows_pages_chunks_and_overlap() -> None:
     assert "실제 겹침(Overlap) 구간 확인" in proc.stdout
 
 
-def test_step_41_and_43_to_47_cli_outputs_match_lesson_topics() -> None:
-    """41단계와 43~47단계(확장자별 비-Streamlit CLI 파싱) 실제 출력을 검증한다."""
+def test_step_41_and_43_to_48_cli_outputs_match_lesson_topics() -> None:
+    """41단계와 43~48단계(확장자별·OCR 비-Streamlit CLI 파싱) 실제 출력을 검증한다."""
     p41 = subprocess.run(
         [sys.executable, str(ROOT_DIR / "41_category_store_base.py")],
         cwd=ROOT_DIR,
@@ -131,6 +131,10 @@ def test_step_41_and_43_to_47_cli_outputs_match_lesson_topics() -> None:
         ("45_pptx_parser_base.py", ["[sample.pptx", ".ppt"]),
         ("46_xlsx_parser_base.py", ["[car_prices.xlsx"]),
         ("47_pdf_parser_base.py", ["전자정부웹사이트UIUX가이드라인.pdf"]),
+        (
+            "48_ocr_pdf_parser_base.py",
+            ["sample_scanned.pdf", "길이: 0자", "Cabernet Sauvignon 2026"],
+        ),
     ]
     for script_name, markers in extension_checks:
         proc = subprocess.run(
